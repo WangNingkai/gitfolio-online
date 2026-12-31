@@ -1,28 +1,23 @@
-![](https://cdn.jsdelivr.net/gh/wangningkai/wangningkai/assets/20200726173312.png)
+<h1 align="center">
+  <img src="./assets/mark.svg" width="32" alt=""> Gitfolio Online
+</h1>
 
-<h1 align="center">Gitfolio Online</h1>
+<p align="center">输入 GitHub 用户名，选出想展示的公开仓库，用一个链接分享你的作品集。</p>
 
 <p align="center">
-  <strong>每个 GitHub 用户的个人作品集网站</strong>
+  <a href="https://gitfolio-online.vercel.app/builder?lang=zh"><strong>自定义作品集</strong></a> ·
+  <a href="https://gitfolio-online.vercel.app/u/WangNingkai?lang=zh">在线演示</a> ·
+  <a href="#个性化配置">配置参数</a> ·
+  <a href="#部署">自行部署</a> ·
+  <a href="./README.md">English</a>
 </p>
 
 <p align="center">
-  <a href="#快速开始">快速开始</a> •
-  <a href="#功能特性">功能特性</a> •
-  <a href="#个性化配置">个性化配置</a> •
-  <a href="#本地开发">本地开发</a> •
-  <a href="#部署">部署</a>
-</p>
-
-<p align="center">
-  <a href="https://gitfolio-online.vercel.app/user/wangningkai">
-    <img src="https://cdn.jsdelivr.net/gh/wangningkai/wangningkai/assets/gitfolio-demo.gif" alt="Gitfolio 演示" width="100%">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://gitfolio-online.vercel.app/user/wangningkai">
-    <img src="https://img.shields.io/badge/Live_Demo-在线演示-success.svg?logo=vercel&style=for-the-badge" alt="在线演示">
+  <a href="https://gitfolio-online.vercel.app/u/WangNingkai?lang=zh">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/images/portfolio-zh-dark.png">
+      <img src="./docs/images/portfolio-zh-light.png" alt="Gitfolio 作品集，包含个人简介、像素书桌插画，以及带语言、星标和派生数的项目列表" width="100%">
+    </picture>
   </a>
 </p>
 
@@ -34,41 +29,35 @@
   <img src="https://visitor-badge.laobi.icu/badge?page_id=WangNingkai.gitfolio-online" alt="访问量">
 </p>
 
-<p align="center">
-  <a href="./README.md">English Version</a>
-</p>
-
----
-
-## 简介
-
-Gitfolio 是一个零配置的个人作品集网站，能够自动获取并展示你的 GitHub 个人资料和仓库。无需编写任何代码，只需使用它，几秒钟内就能向全世界展示你的作品。
-
-非常适合开发者、开源贡献者，以及任何想要一个专业 GitHub 作品集但不想折腾的人。
-
----
-
 ## 快速开始
 
-使用 GitHub 用户名访问 `/u/{username}` 或 `/user/{username}`。首页 `/` 保留默认作品集，`/api?username={username}` 也返回 HTML。
+1. 打开[作品集配置页](https://gitfolio-online.vercel.app/builder?lang=zh)，输入你的 GitHub 用户名。
+2. 选择主题、项目数量和排序方式。在「高级设置」里可以指定或排除仓库，也可以用自己的封面图替换像素插画。
+3. 切换桌面和手机预览，确认效果后点击「复制链接」。配置保存在网址里，拿到链接的人就能查看作品集。
 
-点击作品集右上角的「自定义作品集」（英文界面为 Customize），即可带着当前用户名、主题和筛选条件进入配置页。也可以直接打开 `/builder` 或 `/builder?username=octocat`。调整选项后，可切换桌面和手机预览，点击「复制链接」保存或分享配置。
+以后想调整内容，点击作品集右上角的「自定义作品集」（英文界面为 **Customize**），即可带着当前配置继续编辑。修改后重新复制链接，之前分享的链接仍保留原来的设置。
 
-配置页需要 JavaScript。作品集正文无需 JavaScript，桌面端可在项目标题右侧切换列表和网格，手机端使用单列。布局切换只影响当前视图，不写入分享链接。
+[![Gitfolio 配置页，左侧选择森林主题和 12 个仓库，右侧实时预览作品集](./docs/images/builder-zh.png)](https://gitfolio-online.vercel.app/builder?username=WangNingkai&theme=forest&lang=zh&repoNum=12)
 
-```text
-/u/octocat
-/u/octocat?lang=zh&theme=ocean&pinned=true&sort=updated&repoNum=12
-/user/octocat?include=Hello-World,Spoon-Knife&languages=true&heatmap=true
-```
+### 直接用链接访问
+
+将示例中的 `octocat` 换成你的 GitHub 用户名即可。
+
+- [默认作品集](https://gitfolio-online.vercel.app/u/octocat) · `/u/octocat`
+- [海洋主题，置顶项目优先](https://gitfolio-online.vercel.app/u/octocat?lang=zh&theme=ocean&pinned=true&sort=updated&repoNum=12) · `/u/octocat?lang=zh&theme=ocean&pinned=true&sort=updated&repoNum=12`
+- [指定仓库，显示语言统计和贡献热力图](https://gitfolio-online.vercel.app/u/octocat?lang=zh&include=Hello-World,Spoon-Knife&languages=true&heatmap=true) · `/u/octocat?lang=zh&include=Hello-World,Spoon-Knife&languages=true&heatmap=true`
+
+首页 `/` 展示默认作品集。`/user/{username}` 和 `/api?username={username}` 也能返回作品集 HTML。使用 `/builder?username=octocat` 可预填配置页的用户名。
 
 ## 功能特性
 
+- 作品集无需 JavaScript。桌面端可在项目标题右侧切换列表和双列网格，无需刷新。手机端使用单列。布局选择只影响当前视图，不写入分享链接。
+- 配置页需要 JavaScript。界面语言和作品集语言可以分别设置为中文或英文。
 - 使用 GitHub GraphQL、Node.js 和 Handlebars 在服务端生成作品集。默认只需一次 GitHub 请求，同进程、同数据参数的并发访问共用进行中的请求。请求完成或失败后释放，页面缓存交给 CDN。
 - 展示用户本人拥有的公开仓库。按星标数或更新时间降序排列，可优先展示符合条件的 GitHub 置顶项目。置顶项目单独排在最前，其余项目按原创和 Fork 分区展示，数量限制在分区前生效。
 - 提交数来自 GitHub 近一年的 [totalCommitContributions](https://docs.github.com/en/graphql/reference/users)，不叠加提交搜索结果。贡献热力图显示每天的所有贡献，包含提交以外的活动。颜色分界为每天 1、4、8、16 次贡献。
 - 星标只累计实际展示的项目。语言图按仓库的主要语言统计项目数，忽略没有主要语言的仓库。数值与 GitHub 上按代码字节数计算的比例可能不同。
-- 页面使用本地样式、系统字体和 SVG 图形。简介及项目描述使用纯文本。头像和自定义背景图由浏览器直接加载。
+- 页面使用本地样式、系统字体和 SVG 图形。简介及项目描述使用纯文本。头像和自定义封面图由浏览器直接加载。
 
 ## 个性化配置
 

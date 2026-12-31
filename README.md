@@ -1,28 +1,23 @@
-![](https://cdn.jsdelivr.net/gh/wangningkai/wangningkai/assets/20200726173312.png)
+<h1 align="center">
+  <img src="./assets/mark.svg" width="32" alt=""> Gitfolio Online
+</h1>
 
-<h1 align="center">Gitfolio Online</h1>
+<p align="center">Turn your public GitHub repositories into a portfolio you can share with one link.</p>
 
 <p align="center">
-  <strong>A personal portfolio website for every GitHub user</strong>
+  <a href="https://gitfolio-online.vercel.app/builder"><strong>Build your portfolio</strong></a> ·
+  <a href="https://gitfolio-online.vercel.app/u/WangNingkai">Live demo</a> ·
+  <a href="#customization">URL options</a> ·
+  <a href="#deployment">Deploy your own</a> ·
+  <a href="./README_CN.md">中文文档</a>
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#features">Features</a> •
-  <a href="#customization">Customization</a> •
-  <a href="#local-development">Local Development</a> •
-  <a href="#deployment">Deployment</a>
-</p>
-
-<p align="center">
-  <a href="https://gitfolio-online.vercel.app/user/wangningkai">
-    <img src="https://cdn.jsdelivr.net/gh/wangningkai/wangningkai/assets/gitfolio-demo.gif" alt="Gitfolio Demo" width="100%">
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://gitfolio-online.vercel.app/user/wangningkai">
-    <img src="https://img.shields.io/badge/Live_Demo-Visit-success.svg?logo=vercel&style=for-the-badge" alt="Live Demo">
+  <a href="https://gitfolio-online.vercel.app/u/WangNingkai">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./docs/images/portfolio-en-dark.png">
+      <img src="./docs/images/portfolio-en-light.png" alt="Gitfolio portfolio with a profile, pixel art desk and project list showing languages, stars and forks" width="100%">
+    </picture>
   </a>
 </p>
 
@@ -34,41 +29,35 @@
   <img src="https://visitor-badge.laobi.icu/badge?page_id=WangNingkai.gitfolio-online" alt="Visitors">
 </p>
 
-<p align="center">
-  <a href="./README_CN.md">中文文档</a>
-</p>
-
----
-
-## Introduction
-
-Gitfolio is a zero-configuration personal portfolio website that automatically fetches and displays your GitHub profile and repositories. No coding required—just use it and showcase your work to the world in seconds.
-
-Perfect for developers, open-source contributors, and anyone who wants a professional GitHub portfolio without the hassle.
-
----
-
 ## Quick Start
 
-Open `/u/{username}` or `/user/{username}` with a GitHub username. The root path retains the default portfolio. The endpoint `/api?username={username}` also returns HTML.
+1. Open the [portfolio builder](https://gitfolio-online.vercel.app/builder), select **English** in the header and enter your GitHub username.
+2. Pick a theme and choose which projects to show. Under **Advanced settings**, you can list repositories to include or exclude and replace the pixel art with your own cover image.
+3. Check the desktop and mobile previews, then click **Copy link**. Your settings live in the URL. Anyone with the link can view the portfolio.
 
-Click **Customize** in the top right of a portfolio to edit its current username, theme and filters. You can also open `/builder` or prefill the username with `/builder?username=octocat`. Compare desktop and mobile previews, then click **Copy link** to save or share your settings.
+Click **Customize** at the top right of any portfolio to reopen its settings. Copy a new link after editing. Previously shared links keep their original settings.
 
-The builder uses JavaScript. The portfolio works without it. Desktop visitors can switch between a list and a grid next to the project heading. Phones show a single column. The layout choice applies to the current view and stays out of shared links.
+[![Gitfolio builder with the Forest theme selected and a live preview of 12 repositories](./docs/images/builder-en.png)](https://gitfolio-online.vercel.app/builder?username=WangNingkai&theme=forest&repoNum=12)
 
-```text
-/u/octocat
-/u/octocat?lang=zh&theme=ocean&pinned=true&sort=updated&repoNum=12
-/user/octocat?include=Hello-World,Spoon-Knife&languages=true&heatmap=true
-```
+### Direct links
+
+Replace `octocat` with a GitHub username in any of these examples.
+
+- [Default portfolio](https://gitfolio-online.vercel.app/u/octocat) · `/u/octocat`
+- [Ocean theme, pinned projects first](https://gitfolio-online.vercel.app/u/octocat?theme=ocean&pinned=true&sort=updated&repoNum=12) · `/u/octocat?theme=ocean&pinned=true&sort=updated&repoNum=12`
+- [Selected repositories with a contribution calendar](https://gitfolio-online.vercel.app/u/octocat?include=Hello-World,Spoon-Knife&languages=true&heatmap=true) · `/u/octocat?include=Hello-World,Spoon-Knife&languages=true&heatmap=true`
+
+The root path `/` shows the default portfolio. Both `/user/{username}` and `/api?username={username}` also serve portfolio HTML. Use `/builder?username=octocat` to prefill the builder.
 
 ## Features
 
+- The portfolio works without JavaScript. Desktop visitors can switch between a list and a two-column grid without reloading. Phones use a single column. The layout choice stays out of shared links.
+- The builder uses JavaScript. Switch its interface between English and Chinese independently of the portfolio language.
 - Node.js and Handlebars render HTML on the server. A standard cache miss uses one GitHub GraphQL request. Concurrent requests for the same data within one process share in-flight work until it settles.
 - Only public repositories owned by the user qualify. Sort by stars or latest update, optionally prioritize pinned projects, then display pinned projects first, followed by the remaining original and forked projects in separate sections.
 - Commits use GitHub's [totalCommitContributions](https://docs.github.com/en/graphql/reference/users) for the past year. The heatmap covers all types of daily contributions, with color thresholds at 1, 4, 8 and 16.
 - Stars cover the projects on the page. The language chart counts displayed projects by primary language, skipping projects without one.
-- Local styles, system fonts and SVG illustrations keep the portfolio lightweight. Bios and descriptions use plain text. Browsers load avatars and custom backgrounds directly.
+- Local styles, system fonts and SVG illustrations keep the portfolio lightweight. Bios and descriptions use plain text. Browsers load avatars and custom cover images directly.
 
 ## Customization
 

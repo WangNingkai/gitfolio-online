@@ -3,3 +3,6 @@
 
 # Require Unix line endings
 * text eol=lf
+
+# PNG 文件需要保留原始字节，避免换行转换损坏截图。
+*.png binary
