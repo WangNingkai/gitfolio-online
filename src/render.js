@@ -33,7 +33,11 @@ const labels = {
     more: 'More',
     starCount: 'Stars',
     forkCount: 'Forks',
-    builder: 'Create your portfolio',
+    builder: 'Customize',
+    layout: 'Project layout',
+    list: 'List',
+    grid: 'Grid',
+    top: 'Back to top',
     profile: 'Profile',
   },
   zh: {
@@ -54,7 +58,11 @@ const labels = {
     more: '多',
     starCount: '星标',
     forkCount: '派生数',
-    builder: '创建你的作品集',
+    builder: '自定义作品集',
+    layout: '项目布局',
+    list: '列表',
+    grid: '网格',
+    top: '回到顶部',
     profile: '个人资料',
   },
 }
@@ -103,6 +111,7 @@ function renderInfo(user, options = {}) {
   const repos = nodes.map(project)
   const theme = themes.has(options.theme) ? options.theme : 'auto'
   const name = user.name || user.login
+  const website = sanitizeUrl(user.websiteUrl)
   return layout({
     t,
     lang: options.lang === 'zh' ? 'zh-CN' : 'en',
@@ -113,8 +122,10 @@ function renderInfo(user, options = {}) {
     user,
     url: sanitizeUrl(user.url),
     avatar: sanitizeUrl(user.avatarUrl),
-    website: sanitizeUrl(user.websiteUrl),
+    website,
+    websiteLabel: website.replace(/^https?:\/\//i, '').replace(/\/$/, ''),
     background: options.background,
+    builderUrl: options.builderUrl || '/builder?username=' + encodeURIComponent(user.login),
     followers: kFormatter(user.followers?.totalCount || 0),
     following: kFormatter(user.following?.totalCount || 0),
     stars: kFormatter(nodes.reduce((sum, repo) => sum + (repo.stargazers?.totalCount || 0), 0)),

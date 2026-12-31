@@ -47,9 +47,37 @@ describe('作品集模板', () => {
     expect(doc.querySelector('style').textContent).toContain('prefers-color-scheme')
     expect(doc.querySelector('h1').textContent).toBe('zero')
     expect(doc.querySelector('.empty')).not.toBeNull()
+    expect(doc.querySelector('.view-picker')).toBeNull()
     expect(doc.querySelector('#about').textContent).toContain('0 commits')
     expect(doc.body.textContent).not.toMatch(/undefined|null|NaN/)
     expect(doc.querySelector('.available')).toBeNull()
+  })
+  it('页首和页尾可编辑当前作品集，个人资料使用本地插画和简短网址', () => {
+    const doc = page({ ...user, websiteUrl: 'https://example.org/blog/' })
+    const customize = doc.querySelector('.masthead .customize')
+    expect(customize.textContent.trim()).toBe('Customize')
+    expect(customize.getAttribute('href')).toBe('/builder?username=tester')
+    expect(doc.querySelector('footer a').href).toBe(customize.href)
+    expect(doc.querySelector('.brand img').getAttribute('src')).toBe('/assets/mark.svg')
+    expect(doc.querySelector('#profile .desk').getAttribute('src')).toBe('/assets/desk.svg')
+    expect(doc.querySelector('.website').textContent).toBe('example.org/blog')
+    expect(doc.querySelector('.website').href).toBe('https://example.org/blog/')
+    expect(doc.querySelector('.social').textContent).toContain('2 followers')
+  })
+  it('自定义封面替换默认插画，保留无脚本的本地化布局开关', () => {
+    const background = 'https://example.org/cover.jpg?x=1&y=2'
+    const doc = page(user, { lang: 'zh', background })
+    expect(doc.querySelector('.desk')).toBeNull()
+    expect(doc.querySelector('.backdrop').getAttribute('src')).toBe(background)
+    expect(doc.querySelector('.customize').textContent.trim()).toBe('自定义作品集')
+    expect(doc.querySelector('.view-picker legend').textContent).toBe('项目布局')
+    const views = [...doc.querySelectorAll('.view-picker input[type=radio][name=view]')]
+    expect(views.map((view) => [view.value, view.checked, view.getAttribute('aria-label')])).toEqual([
+      ['list', true, '列表'],
+      ['grid', false, '网格'],
+    ])
+    expect(doc.querySelector('#work h2 small').textContent).toBe('1')
+    expect(doc.querySelector('.project').href).toBe(project.url)
   })
   it('中文、隐藏或显示派生仓库、语言图及贡献热力图', () => {
     const data = {

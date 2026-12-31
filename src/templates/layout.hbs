@@ -17,24 +17,64 @@
     <link rel="stylesheet" href="/assets/index.css">
     <style>{{{themeCss}}}</style>
   </head>
-  <body>
+  <body id="top">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+      <symbol id="folder-icon" viewBox="0 0 26 22" shape-rendering="crispEdges">
+        <path fill="var(--edge)" d="M1 1h10v2h2v1h11v2h2v14h-2v2H2v-2H0V2h1z"/>
+        <path fill="var(--tab)" d="M2 3h8v2h2v1h12v2H2z"/>
+        <path fill="var(--edge)" d="M2 8h22v2H2z"/>
+        <path fill="var(--cover)" d="M2 10h22v10H2z"/>
+        <path fill="#fff" fill-opacity=".55" d="M3 10h20v1H3z"/>
+      </symbol>
+      <symbol id="star-icon" viewBox="0 0 24 24">
+        <path d="m12 2 3 6.4 7 .9-5.1 5 1.3 7-6.2-3.4-6.2 3.4 1.3-7-5.1-5 7-.9z"/>
+      </symbol>
+      <symbol id="fork-icon" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/>
+        <path d="M6 8v1q0 3 3 3h6q3 0 3-3V8m-6 4v4"/>
+      </symbol>
+    </svg>
+    <div class="masthead">
+      <a class="brand" href="https://github.com/wangningkai/gitfolio-online" target="_blank" rel="noopener noreferrer">
+        <img src="/assets/mark.svg" width="28" height="26" alt="">Gitfolio
+      </a>
+      <a class="customize" href="{{builderUrl}}" target="_top">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+        {{t.builder}}
+      </a>
+    </div>
     {{> profile}}
     <main id="display" data-portfolio>
       {{> activity}}
-      {{#each groups}}
-        <section id="{{id}}">
-          <h2>{{title}} <small>{{projects.length}}</small></h2>
-          <div class="projects" id="{{id}}_section">
-            {{#each projects}}{{> repository}}{{/each}}
-          </div>
-        </section>
-      {{else}}
-        <p class="empty">{{t.empty}}</p>
-      {{/each}}
-      <footer>
-        <a href="https://github.com/wangningkai/gitfolio-online" target="_blank" rel="noopener noreferrer">Gitfolio</a>
-        <a href="/builder?username={{user.login}}" target="_top">{{t.builder}} ↗</a>
-      </footer>
+      <div class="catalog">
+        {{#if groups}}
+          <fieldset class="view-picker">
+            <legend class="sr-only">{{t.layout}}</legend>
+            <label title="{{t.list}}">
+              <input class="sr-only" type="radio" name="view" value="list" aria-label="{{t.list}}" checked>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>
+            </label>
+            <label title="{{t.grid}}">
+              <input class="sr-only" type="radio" name="view" value="grid" aria-label="{{t.grid}}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+            </label>
+          </fieldset>
+        {{/if}}
+        {{#each groups}}
+          <section id="{{id}}">
+            <h2>{{title}} <small>{{projects.length}}</small></h2>
+            <div class="projects" id="{{id}}_section">
+              {{#each projects}}{{> repository}}{{/each}}
+            </div>
+          </section>
+        {{else}}
+          <p class="empty">{{t.empty}}</p>
+        {{/each}}
+      </div>
     </main>
+    <footer>
+      <a href="{{builderUrl}}" target="_top">{{t.builder}}</a>
+      <a href="#top">{{t.top}} ↑</a>
+    </footer>
   </body>
 </html>

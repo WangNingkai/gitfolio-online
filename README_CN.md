@@ -52,7 +52,9 @@ Gitfolio 是一个零配置的个人作品集网站，能够自动获取并展�
 
 使用 GitHub 用户名访问 `/u/{username}` 或 `/user/{username}`。首页 `/` 保留默认作品集，`/api?username={username}` 也返回 HTML。
 
-打开自己部署的 `/builder`，输入用户名，选择主题、语言和展示项目。可在桌面与手机预览之间切换，复制链接或打开完整页面。配置保存在链接中，无需注册。也可以通过 `/builder?username=octocat` 预填用户名。配置页需要 JavaScript，作品集正文无需 JavaScript。
+点击作品集右上角的「自定义作品集」（英文界面为 Customize），即可带着当前用户名、主题和筛选条件进入配置页。也可以直接打开 `/builder` 或 `/builder?username=octocat`。调整选项后，可切换桌面和手机预览，点击「复制链接」保存或分享配置。
+
+配置页需要 JavaScript。作品集正文无需 JavaScript，桌面端可在项目标题右侧切换列表和网格，手机端使用单列。布局切换只影响当前视图，不写入分享链接。
 
 ```text
 /u/octocat
@@ -82,7 +84,7 @@ Gitfolio 是一个零配置的个人作品集网站，能够自动获取并展�
 | `exclude` | 空 | 隐藏指定的仓库，优先于 `include` 和置顶 |
 | `languages` | `false` | 设为 `true` 展示主要语言分布 |
 | `heatmap` | `false` | 设为 `true` 请求并展示近一年贡献热力图 |
-| `background` | 本地插画 | 经 URL 编码的公开 HTTPS 图片地址，最多 1024 个字符，不含账号密码。勿使用带私密参数的链接 |
+| `background` | 本地插画 | 用封面图替换个人资料旁的插画。使用经 URL 编码的公开 HTTPS 图片地址，最多 1024 个字符，不含账号密码。勿使用带私密参数的链接 |
 | `cache_seconds` | 环境变量或 `1800` | CDN 缓存秒数，限定在 1800～86400 |
 
 `include` 和 `exclude` 各接受最多 20 个仓库名，以逗号分隔，不区分大小写，不带所有者前缀。过滤规则始终生效，指定的 Fork 仍需开启 `includeFork`。已删除、已更名或不可见的仓库会被略过。排除项目后可能追加分页查询。

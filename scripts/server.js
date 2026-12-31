@@ -10,7 +10,8 @@ const staticFiles = {
   '/assets/builder.css': ['builder.css', 'text/css'],
   '/assets/builder.js': ['builder.js', 'text/javascript'],
   '/assets/index.css': ['index.css', 'text/css'],
-  '/assets/ridges.svg': ['ridges.svg', 'image/svg+xml'],
+  '/assets/desk.svg': ['desk.svg', 'image/svg+xml'],
+  '/assets/mark.svg': ['mark.svg', 'image/svg+xml'],
 }
 
 function createServer() {

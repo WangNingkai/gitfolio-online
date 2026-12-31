@@ -18,7 +18,8 @@ function names(value) {
 
 function parseOptions(query) {
   const { THIRTY_MINUTES, ONE_DAY } = CONSTANTS
-  const seconds = integer(query.cache_seconds, integer(process.env.CACHE_SECONDS, THIRTY_MINUTES))
+  const requestedCache = integer(query.cache_seconds)
+  const seconds = requestedCache ?? integer(process.env.CACHE_SECONDS, THIRTY_MINUTES)
   const background = sanitizeUrl(query.background)
   if (
     query.background &&
@@ -32,6 +33,7 @@ function parseOptions(query) {
   return {
     repoNum: clampValue(integer(query.repoNum, 30) || 30, 1, 100),
     cacheSeconds: clampValue(seconds, THIRTY_MINUTES, ONE_DAY),
+    hasCustomCache: requestedCache !== undefined,
     data: {
       includeFork: query.includeFork === 'true',
       include: names(query.include),

@@ -1,9 +1,7 @@
 :root {
   color-scheme: dark;
-  --bg-color: #0a0a0a;
-  --text-color: #f0f0f0;
-  --card-bg: #17181c;
-  --accent: #98b5ff;
-  --panel: #080d1a;
-  --panel-glow: #2a3856;
+  --bg-color: #17191b;
+  --text-color: #f1f0e9;
+  --surface: #25282b;
+  --accent: #95d7b4;
 }

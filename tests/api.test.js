@@ -187,6 +187,49 @@ describe('配置与响应边界', () => {
     await handler(req, res)
     expect(res._headers['Cache-Control']).toContain('s-maxage=1800')
   })
+  it('自定义链接仅包含已识别的配置，并使用作品集实际采用的数值', async () => {
+    const { req, res } = mockReqRes({
+      username: 'sample',
+      theme: 'not-a-theme',
+      lang: 'zh',
+      repoNum: '200',
+      sort: 'updated',
+      includeFork: 'true',
+      pinned: 'true',
+      heatmap: 'true',
+      languages: 'true',
+      include: 'Demo_One,Demo-Two',
+      exclude: 'archive',
+      background: 'https://example.org/image.jpg?x=1&y=2#cover',
+      cache_seconds: '-20',
+      redirect: 'https://example.org/',
+    })
+    await handler(req, res)
+
+    const { builderUrl } = renderInfo.mock.calls[0][1]
+    expect(builderUrl).toMatch(/^\/builder\?/)
+    const params = new URL(builderUrl, 'https://gitfolio.test').searchParams
+    expect(Object.fromEntries(params)).toEqual({
+      username: 'sample',
+      lang: 'zh',
+      repoNum: '100',
+      sort: 'updated',
+      includeFork: 'true',
+      pinned: 'true',
+      heatmap: 'true',
+      languages: 'true',
+      include: 'Demo_One,Demo-Two',
+      exclude: 'archive',
+      background: 'https://example.org/image.jpg?x=1&y=2#cover',
+      cache_seconds: '1800',
+    })
+  })
+  it('未指定有效缓存时间时保留配置页的空白默认值', async () => {
+    const { req, res } = mockReqRes({ username: 'sample', cache_seconds: 'invalid' })
+    await handler(req, res)
+    expect(renderInfo.mock.calls[0][1].builderUrl).toBe('/builder?username=sample')
+    expect(res._headers['Cache-Control']).toContain('s-maxage=3600')
+  })
   it.each([
     { include: 'a,,b' },
     { exclude: 'owner/name' },

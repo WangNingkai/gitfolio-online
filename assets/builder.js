@@ -3,13 +3,11 @@
     zh: {
       title: '作品集配置 · Gitfolio',
       interfaceLanguage: '界面语言',
-      heading: '配置你的作品集',
-      intro: '用 GitHub 用户名生成作品集，实时预览样式和项目，复制链接即可分享。',
-      settings: '作品集设置',
+      heading: '自定义作品集',
       jumpToPreview: '查看预览',
       username: 'GitHub 用户名',
       theme: '主题',
-      auto: '跟随系统',
+      auto: '自动',
       light: '浅色',
       dark: '深色',
       ocean: '海洋',
@@ -26,12 +24,13 @@
       pinned: '置顶项目优先',
       heatmap: '显示贡献热力图',
       languages: '显示语言统计',
-      starsNote: '星标数仅统计展示的项目。开启置顶优先后，符合筛选条件的置顶项目会排在前面。',
+      starsNote: '只统计已展示项目的星标。',
       advanced: '高级设置',
       include: '仅包含以下仓库',
       exclude: '排除以下仓库',
       filtersNote: '填写仓库名，用英文逗号分隔，每项最多 20 个。排除规则优先。',
-      background: '背景图片地址',
+      background: '封面图地址',
+      backgroundNote: '使用公开的 HTTPS 图片替换个人资料旁的插画。',
       cache: '缓存时间（秒）',
       cacheNote: '选填，范围为 1800 到 86400。',
       preview: '实时预览',
@@ -59,9 +58,7 @@
     en: {
       title: 'Portfolio builder · Gitfolio',
       interfaceLanguage: 'Interface language',
-      heading: 'Build your portfolio',
-      intro: 'Start with a GitHub username, preview your style and projects, then copy the link to share.',
-      settings: 'Portfolio settings',
+      heading: 'Your portfolio',
       jumpToPreview: 'Jump to preview',
       username: 'GitHub username',
       theme: 'Theme',
@@ -82,12 +79,13 @@
       pinned: 'Prioritize pinned projects',
       heatmap: 'Show contribution heatmap',
       languages: 'Show language stats',
-      starsNote: 'Star counts cover the projects you display. When enabled, eligible pinned projects are listed first.',
+      starsNote: 'Only visible projects count toward total stars.',
       advanced: 'Advanced settings',
       include: 'Include only these repositories',
       exclude: 'Exclude these repositories',
       filtersNote: 'Enter up to 20 repository names per field, separated by commas. Exclusions take precedence.',
-      background: 'Background image URL',
+      background: 'Cover image URL',
+      backgroundNote: 'Use a public HTTPS image in place of the illustration by your profile.',
       cache: 'Cache duration (seconds)',
       cacheNote: 'Optional. Enter a value from 1800 to 86400.',
       preview: 'Live preview',
@@ -367,7 +365,18 @@
     }, 4000)
   })
 
-  const initialUsername = new URL(window.location.href).searchParams.get('username')
-  if (initialUsername !== null) fields.username.value = initialUsername
+  const initial = new URLSearchParams(window.location.search)
+  const advanced = ['include', 'exclude', 'background', 'cache_seconds']
+  for (const name of ['username', 'repoNum', ...advanced]) {
+    if (initial.has(name)) fields[name].value = initial.get(name)
+  }
+  query('.advanced').open = advanced.some((name) => initial.get(name))
+  const selectedTheme = Array.from(fields.theme).find((radio) => radio.value === initial.get('theme'))
+  if (selectedTheme) selectedTheme.checked = true
+  for (const name of ['lang', 'sort']) {
+    const value = initial.get(name)
+    if (Array.from(fields[name].options).some((option) => option.value === value)) fields[name].value = value
+  }
+  for (const name of toggles) fields[name].checked = initial.get(name) === 'true'
   updatePreview(true)
 })()

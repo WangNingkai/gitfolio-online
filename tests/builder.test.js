@@ -29,6 +29,10 @@ describe('作品集配置工作台', () => {
   }
 
   function setField(name, value) {
+    if (name === 'theme') {
+      document.querySelector(`[name="theme"][value="${value}"]`).click()
+      return
+    }
     const field = document.querySelector('[name="' + name + '"]')
     if (field.type === 'checkbox') field.checked = value
     else field.value = value
@@ -60,9 +64,22 @@ describe('作品集配置工作台', () => {
 
     expect(document.documentElement.lang).toBe('zh-CN')
     expect(element('username').value).toBe('wangningkai')
+    expect(document.querySelector('.advanced').open).toBe(false)
     expect(element('generated-link').value).toBe(origin + '/u/wangningkai')
     expect(element('portfolio-preview').src).toBe(element('generated-link').value)
     expect(element('open-link').href).toBe(element('generated-link').value)
+  })
+
+  it('六个主题可直接点选，恢复自动主题时清除链接中的主题参数', () => {
+    start('?username=octocat&lang=zh')
+    for (const theme of ['light', 'dark', 'dracula', 'ocean', 'forest', 'auto']) {
+      const radio = document.querySelector(`input[name="theme"][value="${theme}"]`)
+      radio.closest('label').click()
+      expect(radio.checked).toBe(true)
+      const url = new URL(element('generated-link').value)
+      expect(url.searchParams.get('theme')).toBe(theme === 'auto' ? null : theme)
+      expect(url.searchParams.get('lang')).toBe('zh')
+    }
   })
 
   it('读取初始账号，序列化所有配置并对 iframe 刷新防抖', () => {
@@ -103,6 +120,55 @@ describe('作品集配置工作台', () => {
 
     jest.advanceTimersByTime(1)
     expect(element('portfolio-preview').src).toBe(result.href)
+  })
+
+  it('从自定义链接回填全部字段，并还原作品集地址', () => {
+    const config = {
+      theme: 'dracula',
+      lang: 'zh',
+      repoNum: '42',
+      sort: 'updated',
+      includeFork: 'true',
+      pinned: 'true',
+      heatmap: 'true',
+      languages: 'true',
+      include: 'Demo-One,Demo_Two',
+      exclude: 'archive',
+      background: 'https://example.org/bg.jpg?x=1&y=2#img',
+      cache_seconds: '3600',
+    }
+    start('?' + new URLSearchParams({ username: 'Octo-Cat', ...config, redirect: 'https://example.org' }))
+    expect(document.querySelector('.advanced').open).toBe(true)
+
+    for (const [name, value] of Object.entries(config)) {
+      const field = document.querySelector(`[name="${name}"]`)
+      if (field.type === 'radio') expect(document.querySelector('[name="theme"]:checked').value).toBe(value)
+      else if (field.type === 'checkbox') expect(field.checked).toBe(true)
+      else expect(field.value).toBe(value)
+    }
+    const url = origin + '/u/Octo-Cat?' + new URLSearchParams(config)
+    expect(element('generated-link').value).toBe(url)
+    expect(element('open-link').href).toBe(url)
+    expect(element('portfolio-preview').src).toBe(url)
+  })
+
+  it('回填时跳过未知枚举值，开关仅接受 true', () => {
+    start('?theme=custom&lang=custom&sort=custom&includeFork=1&heatmap=false')
+
+    expect(document.querySelector('[name="theme"]:checked').value).toBe('auto')
+    expect(element('lang').value).toBe('en')
+    expect(element('sort').value).toBe('stars')
+    expect(element('generated-link').value).toBe(origin + '/u/wangningkai')
+  })
+
+  it('同样校验从链接回填的项目数量和背景地址', () => {
+    start('?repoNum=101&background=javascript%3Aalert%281%29')
+
+    expect(document.querySelector('.advanced').open).toBe(true)
+    expect(element('repoNum').getAttribute('aria-invalid')).toBe('true')
+    expect(element('background').getAttribute('aria-invalid')).toBe('true')
+    expect(element('generated-link').value).toBe('')
+    expect(element('portfolio-preview').hasAttribute('src')).toBe(false)
   })
 
   it('阻止无效用户名进入链接和 iframe，恢复后才更新', () => {

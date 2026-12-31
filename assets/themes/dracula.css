@@ -2,8 +2,6 @@
   color-scheme: dark;
   --bg-color: #282a36;
   --text-color: #f8f8f2;
-  --card-bg: #363948;
-  --accent: #bd93f9;
-  --panel: #20192f;
-  --panel-glow: #56447a;
+  --surface: #353745;
+  --accent: #c6a1fa;
 }

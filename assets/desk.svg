@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 104" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="vents" width="3" height="9" patternUnits="userSpaceOnUse">
+      <path fill="#76685d" d="M0 0h1v9H0z"/>
+    </pattern>
+    <pattern id="keys" width="5" height="3" patternUnits="userSpaceOnUse">
+      <path fill="#fff5da" d="M0 0h4v2H0z"/>
+    </pattern>
+    <pattern id="scan" width="1" height="3" patternUnits="userSpaceOnUse">
+      <path fill="#233630" d="M0 0h1v1H0z"/>
+    </pattern>
+  </defs>
+  <!-- 桌面投影 -->
+  <path fill="#95816b" opacity=".22" d="M9 82h27v-3h31v-3h75v4h32v-2h28v4h17v3h-9v3h-44v2h-20v3h-28v3H59v-3H36v-3H16v-2H3v-3h6z"/>
+  <g fill="#483831">
+    <!-- 两本旧书 -->
+    <path d="M6 73h46v11H6v-2H4v-7h2z"/>
+    <path fill="#d97c48" d="M6 75h44v7H6z"/>
+    <path fill="#ffffdb" d="M12 76h36v5H12z"/>
+    <path fill="#c7aa85" d="M12 76h35v1H12zm0 3h24v1H12z"/>
+    <path d="M10 63h40v2h2v7h-2v3H10z"/>
+    <path fill="#669993" d="M12 65h37v2h1v4h-2v2H12z"/>
+    <path fill="#e1e7c5" d="M14 65h2v8h-2zm4 0h1v8h-1zm17 0h2v8h-2z"/>
+    <!-- 窗边的绿植 -->
+    <g fill="#374639">
+      <path d="M27 43v-9h-6v-2h-4v-2h-3v-5h-2v-8h6v2h5v3h3v3h2v5h2v8h2v-9h2v-5h3v-3h5v-2h9v6h-2v5h-3v3h-4v2h-7v9z"/>
+      <path d="M22 45v-3h-7v-2H9v-2H6v-4H4v-5h9v2h6v2h4v3h2v5h5v5h-5v3h-6v2h-4v-5h3v-1zM35 42h4v-4h6v-2h7v6h-3v3h-7v3h-7z"/>
+      <path d="M28 24v-8h2v-5h3V9h5v8h-2v4h-3v5h-5z"/>
+    </g>
+    <path fill="#579567" d="M14 20h4v2h5v3h2v5h2v2h-6v-2h-3v-3h-2v-4h-2zM35 30h2v-4h3v-3h6v-2h3v4h-2v4h-4v2h-4v2h-4zM7 31h5v2h6v2h3v4h-6v-2h-5v-2H7zM38 42h4v-2h5v-2h3v3h-4v2h-8z"/>
+    <path fill="#a9cd76" d="M14 19h4v2h4v2h-4v-1h-4zM34 11h2v5h-2v3h-3v-3h1v-3h2zM38 26h2v-2h3v-2h5v2h-4v2h-4v2h-2zM7 31h5v2H7zM24 40h2v3h-2z"/>
+    <path d="M16 43h25v7h-2v7h-2v6h-2v2H21v-2h-2v-6h-1v-7h-2z"/>
+    <path fill="#c76d49" d="M18 45h21v3H18zm2 5h17v6h-2v6H22v-6h-2z"/>
+    <path fill="#ffb16b" d="M18 45h15v3H18zm3 7h10v6h-1v4h-7v-6h-2z"/>
+    <path fill="#ffdc9d" d="M20 45h3v3h-3zm3 7h2v5h-2z"/>
+    <!-- 显示器外壳和通风孔 -->
+    <path d="M67 8h51v2h6v2h5v2h4v2h2v46h-2v4h-6v4h-5v2H70v-2h-5V12h2z"/>
+    <path fill="#a49585" d="M118 12h5v2h5v2h4v2h1v43h-2v4h-7v3h-6z"/>
+    <path fill="url(#vents)" d="M121 19h10v11h-10zm1 32h9v8h-9z"/>
+    <path fill="#cfbda2" d="M67 12h2v-2h46v2h2v2h2v52h-2v2H69v-2h-2z"/>
+    <path fill="#f9edcf" d="M68 12h2v-1h44v2h2v49h-2v2H68z"/>
+    <path fill="#fff9e7" d="M69 12h44v2H71v46h-2z"/>
+    <path fill="#67574b" d="M73 17h38v2h2v32h-2v2H73v-2h-2V19h2z"/>
+    <path fill="#a69983" d="M73 19h38v2h1v29h-2v1H74z"/>
+    <path fill="#22302e" d="M76 20h30v2h3v2h1v22h-2v2h-2v1H76v-1h-2v-2h-1V23h1v-2h2z"/>
+    <path fill="#34534b" d="M77 23h28v1h2v2h1v18h-2v2H76v-2h-1V26h2z"/>
+    <path fill="url(#scan)" opacity=".38" d="M77 24h29v22H77z"/>
+    <path fill="#a7ffc0" d="M80 29h2v2h2v2h2v2h-2v2h-2v2h-2v-3h2v-4h-2zM89 37h8v2h-8z"/>
+    <path fill="#6e9983" d="M78 24h11v1H78zm-2 2h1v6h-1z"/>
+    <path fill="#776a55" d="M99 57h13v2H99zm-26 0h5v3h-5z"/>
+    <path fill="#f59052" d="M73 57h4v2h-4z"/>
+    <!-- 主机与键盘 -->
+    <path d="M63 67h54v-2h8v-2h8v2h3v10h-3v2h-9v2h-6v2H63z"/>
+    <path fill="#bdad99" d="M65 69h52v-2h8v-2h6v2h3v7h-4v1h-7v2h-6v2H65z"/>
+    <path fill="#fcf1d4" d="M65 69h51v8H65z"/>
+    <path fill="#7c6d5e" d="M69 71h20v4H69zm29 0h15v4H98z"/>
+    <path fill="#352d2c" d="M71 72h16v2H71zm28 0h13v2H99z"/>
+    <path fill="#89bd79" d="M92 72h3v2h-3z"/>
+    <path d="M66 82h52v2h2v2h2v2h2v5H60v-6h2v-2h2v-2h2z"/>
+    <path fill="#b5a18e" d="M65 85h52v2h2v2h3v2H62v-3h3z"/>
+    <path fill="#e8d7ba" d="M66 83h50v2h2v2h2v2H63v-2h2v-2h1z"/>
+    <path fill="#988675" d="M66 84h50v2h2v3H65v-3h1z"/>
+    <path fill="url(#keys)" d="M67 84h49v2h1v2H66v-2h1z"/>
+    <path fill="#fff3d5" d="M77 87h21v2H77z"/>
+    <path d="M128 82h4v-4h3v4h4v2h2v5h-2v2h-12v-2h-2v-5h3z"/>
+    <path fill="#ccbaa2" d="M129 84h8v1h2v4h-12v-4h2z"/>
+    <path fill="#fff2d4" d="M129 84h3v2h-3zm5 0h3v2h-3zm-6 3h9v1h-9z"/>
+    <!-- 咖啡 -->
+    <path d="M40 68h18v2h5v10h-2v2h-5v3h-2v2H44v-2h-2v-5h-2z"/>
+    <path fill="#c45f47" d="M42 70h14v11h-2v3H44v-5h-2zm16 2h3v6h-2v2h-1z"/>
+    <path fill="#f88a56" d="M43 73h9v10h-7v-5h-2z"/>
+    <path fill="#ffe6ba" d="M42 70h14v2H42zm2 4h2v5h-2z"/>
+    <path fill="#9a917e" opacity=".65" d="M46 65v-4h-2v-6h2v-3h2v4h-2v4h2v5zm7-2v-6h-2v-5h2v-4h2v5h-2v3h2v7z"/>
+  </g>
+  <!-- 趴在电脑旁打盹的橘猫 -->
+  <g fill="#44322d">
+    <path d="M165 67v-6h4v-4h5v-2h8v-2h12v2h7v3h4v4h3v6h2v10h-2v4h-6v3h-37z"/>
+    <path fill="#d47737" d="M168 68v-6h4v-4h7v-2h14v1h7v3h4v5h2v4h2v8h-3v4h-37z"/>
+    <path fill="#ffb254" d="M169 64h4v-5h6v-3h14v1h5v3h4v5h2v9h-35z"/>
+    <path fill="#b45b32" d="M179 57h4v7h-2v3h-2zm9-2h4v7h-2v3h-2zm9 3h3v7h-2v2h-2v-6h1z"/>
+    <path fill="#ffd990" d="M173 60h5v2h-5zm11-4h3v2h-3zm9 1h3v2h-3z"/>
+    <path d="M198 75h6v-3h8v2h3v8h-3v3h-6v2h-24v-2h-3v-5h3v-2h15v-1h1z"/>
+    <path fill="#ed8e3d" d="M198 77h7v-3h6v2h2v5h-4v2h-5v2h-21v-2h-2v-2h2v-1h15z"/>
+    <path fill="#a55331" d="M201 77h3v6h-3zm-10 3h3v5h-3z"/>
+    <path fill="#ffebbd" d="M181 81h3v-1h4v5h-5v-2h-2z"/>
+    <path d="M147 78v-4h-2v-8h2V52h4v2h4v3h4v2h6v-2h4v-2h4v-2h4v15h2v9h-2v5h6v6h-24v-2h-17v-5h2v-3z"/>
+    <path fill="#f8a34e" d="M149 55h2v2h3v2h3v2h10v-2h4v-2h4v12h2v7h-2v5h-25v-4h-1v-3h-2v-7h2z"/>
+    <path fill="#ca6739" d="M150 59h2v2h2v3h-4zm20 2h2v-2h2v5h-4zm-14 0h3v4h-3zm5 0h3v6h-3zm5 0h2v4h-2zm-18 7h4v2h-4zm25 1h4v2h-4z"/>
+    <path fill="#fff0cd" d="M149 75h7v-2h4v-2h4v2h4v2h7v4h-3v2h-17v-2h-6z"/>
+    <path d="M152 70h2v2h4v2h-5v-1h-1zm14 2h4v-2h2v3h-2v1h-4zm-6 2h4v2h-4zM141 73h6v2h-6zm36 1h6v2h-6zM148 79h5v2h-5zm23 0h6v2h-6z"/>
+    <path fill="#ffdfaa" d="M145 81h8v-1h3v4h-12v-2h1zm15 2h8v-1h11v2h2v2h-21z"/>
+    <path fill="#b56944" d="M147 83h2v2h-2zm16 1h2v2h-2zm4 0h2v2h-2z"/>
+  </g>
+  <path fill="#978779" d="M152 40h8v3h-2v2h-2v2h4v2h-8v-3h2v-2h2v-2h-4zm13-15h12v3h-2v2h-2v2h-2v2h-2v1h8v3h-12v-4h2v-2h2v-2h2v-2h-6z"/>
+</svg>

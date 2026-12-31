@@ -1,5 +1,6 @@
 /** @jest-environment node */
 const axios = require('axios')
+const { JSDOM } = require('jsdom')
 const createServer = require('../scripts/server')
 jest.mock('axios')
 
@@ -68,7 +69,7 @@ it.each([
 it('预览参数经过 HTTP、GraphQL、模板到达中文页面', async () => {
   const response = await fetch(
     base +
-      '/u/tester?theme=ocean&lang=zh&heatmap=true&languages=true&pinned=true&include=portfolio&background=https%3A%2F%2Fexample.org%2Fa.jpg',
+      '/u/tester?theme=ocean&lang=zh&heatmap=true&languages=true&pinned=true&include=portfolio&background=https%3A%2F%2Fexample.org%2Fa.jpg&redirect=https%3A%2F%2Fexample.org',
   )
   const html = await response.text()
   expect(response.status).toBe(200)
@@ -78,6 +79,23 @@ it('预览参数经过 HTTP、GraphQL、模板到达中文页面', async () => {
   expect(html).toContain('近一年贡献记录')
   expect(html).toContain('src="https://example.org/a.jpg"')
   expect(axios.mock.calls[0][0].data.variables).toMatchObject({ repo0: 'portfolio', heatmap: true, pinned: true })
+
+  const customize = JSDOM.fragment(html).querySelector('a.customize')
+  expect(customize.getAttribute('target')).toBe('_top')
+  const builderUrl = new URL(customize.getAttribute('href'), base)
+  expect(builderUrl.origin).toBe(base)
+  expect(builderUrl.pathname).toBe('/builder')
+  expect(Object.fromEntries(builderUrl.searchParams)).toEqual({
+    username: 'tester',
+    theme: 'ocean',
+    lang: 'zh',
+    pinned: 'true',
+    heatmap: 'true',
+    languages: 'true',
+    include: 'portfolio',
+    background: 'https://example.org/a.jpg',
+  })
+  expect((await fetch(builderUrl)).status).toBe(200)
 })
 it('配置页静态资源可离线获取，未匹配路径返回 404', async () => {
   for (const path of [
@@ -85,7 +103,8 @@ it('配置页静态资源可离线获取，未匹配路径返回 404', async () 
     '/assets/builder.css',
     '/assets/builder.js',
     '/assets/index.css',
-    '/assets/ridges.svg',
+    '/assets/desk.svg',
+    '/assets/mark.svg',
   ]) {
     const response = await fetch(base + path)
     expect(response.status).toBe(200)

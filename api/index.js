@@ -4,6 +4,31 @@ const parseOptions = require('../src/options')
 const { renderError, CONSTANTS, logger } = require('../src/utils')
 const githubUsernameRegex = require('github-username-regex')
 
+const editableThemes = new Set(['light', 'dark', 'dracula', 'ocean', 'forest'])
+
+function buildBuilderUrl(username, query, { data, view, repoNum, cacheSeconds, hasCustomCache }) {
+  const params = new URLSearchParams({ username })
+  const values = {
+    theme: editableThemes.has(view.theme) && view.theme,
+    lang: view.lang === 'zh' && view.lang,
+    repoNum: repoNum !== 30 && repoNum,
+    sort: data.sort === 'updated' && data.sort,
+    includeFork: data.includeFork,
+    pinned: data.pinned,
+    heatmap: data.heatmap,
+    languages: view.languages,
+    // 仓库列表已通过服务端校验，保留表单中输入的大小写及顺序。
+    include: data.include.length && query.include,
+    exclude: data.exclude.length && query.exclude,
+    background: view.background,
+    cache_seconds: hasCustomCache && cacheSeconds,
+  }
+  for (const [name, value] of Object.entries(values)) {
+    if (value) params.set(name, value)
+  }
+  return '/builder?' + params
+}
+
 module.exports = async (req, res) => {
   const { username, lang } = req.query
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -37,7 +62,12 @@ module.exports = async (req, res) => {
 
   let html
   try {
-    html = await renderInfo(info, { ...view, includeFork: data.includeFork, heatmap: data.heatmap })
+    html = await renderInfo(info, {
+      ...view,
+      includeFork: data.includeFork,
+      heatmap: data.heatmap,
+      builderUrl: buildBuilderUrl(username, req.query, options),
+    })
   } catch (err) {
     logger.error('Render failed', err.name)
     return fail(500, 'Unable to render this portfolio', '暂时无法生成作品集')

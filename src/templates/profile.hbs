@@ -1,18 +1,37 @@
-<aside id="profile" aria-label="{{t.profile}}">
-  {{#if background}}<img class="backdrop" src="{{background}}" alt="" referrerpolicy="no-referrer">{{/if}}
+<header id="profile" aria-label="{{t.profile}}">
   <div class="identity">
-    {{#if avatar}}<img class="avatar" width="120" height="120" src="{{avatar}}" alt="" fetchpriority="high">{{/if}}
-    <h1>{{#if user.name}}{{user.name}}{{else}}{{user.login}}{{/if}}</h1>
-    <a class="handle" href="{{url}}" target="_blank" rel="noopener noreferrer">@{{user.login}} ↗</a>
-    {{#if user.bio}}<p class="bio">{{user.bio}}</p>{{/if}}
-    <div id="about">
-      <p><strong>{{followers}}</strong> {{t.followers}} · <strong>{{following}}</strong> {{t.following}}</p>
-      <p><strong>{{stars}}</strong> {{t.stars}}</p>
-      <p><strong>{{commits}}</strong> {{t.commits}}</p>
+    <div class="byline">
+      {{#if avatar}}<img class="avatar" width="84" height="84" src="{{avatar}}" alt="" fetchpriority="high">{{/if}}
+      <div>
+        <h1>{{#if user.name}}{{user.name}}{{else}}{{user.login}}{{/if}}</h1>
+        <a class="handle" href="{{url}}" target="_blank" rel="noopener noreferrer">@{{user.login}}</a>
+      </div>
     </div>
-    {{#if user.company}}<p>{{user.company}}</p>{{/if}}
-    {{#if user.location}}<p>{{user.location}}</p>{{/if}}
-    {{#if website}}<a class="website" href="{{website}}" target="_blank" rel="noopener noreferrer">{{website}}</a>{{/if}}
-    {{#if user.isHireable}}<p class="available">{{t.available}}</p>{{/if}}
+    {{#if user.bio}}<p class="bio">{{user.bio}}</p>{{/if}}
+    <div class="contact">
+      {{#if user.company}}
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12q9 4 18 0M12 13v2"/></svg>{{user.company}}</span>
+      {{/if}}
+      {{#if user.location}}
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>{{user.location}}</span>
+      {{/if}}
+      {{#if website}}
+        <a class="website" href="{{website}}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2"/></svg>{{websiteLabel}}</a>
+      {{/if}}
+      {{#if user.isHireable}}<span class="available">{{t.available}}</span>{{/if}}
+      <div class="social">
+        <span><strong>{{followers}}</strong> {{t.followers}}</span>
+        <span><strong>{{following}}</strong> {{t.following}}</span>
+      </div>
+    </div>
+    <div id="about">
+      <span><strong>{{stars}}</strong> {{t.stars}}</span>
+      <span><strong>{{commits}}</strong> {{t.commits}}</span>
+    </div>
   </div>
-</aside>
+  {{#if background}}
+    <img class="backdrop" src="{{background}}" alt="" referrerpolicy="no-referrer">
+  {{else}}
+    <img class="desk" width="448" height="208" src="/assets/desk.svg" alt="">
+  {{/if}}
+</header>

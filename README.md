@@ -52,7 +52,9 @@ Perfect for developers, open-source contributors, and anyone who wants a profess
 
 Open `/u/{username}` or `/user/{username}` with a GitHub username. The root path retains the default portfolio. The endpoint `/api?username={username}` also returns HTML.
 
-Visit `/builder` on your deployment to customize a portfolio, compare desktop and mobile previews, and copy or open the resulting URL. Use `/builder?username=octocat` to prefill the username. The builder uses JavaScript. The portfolio itself works without it.
+Click **Customize** in the top right of a portfolio to edit its current username, theme and filters. You can also open `/builder` or prefill the username with `/builder?username=octocat`. Compare desktop and mobile previews, then click **Copy link** to save or share your settings.
+
+The builder uses JavaScript. The portfolio works without it. Desktop visitors can switch between a list and a grid next to the project heading. Phones show a single column. The layout choice applies to the current view and stays out of shared links.
 
 ```text
 /u/octocat
@@ -82,7 +84,7 @@ Visit `/builder` on your deployment to customize a portfolio, compare desktop an
 | `exclude` | Empty | Hide these repositories even if included or pinned |
 | `languages` | `false` | Set to `true` to show the language breakdown |
 | `heatmap` | `false` | Set to `true` to fetch and display the contribution calendar |
-| `background` | Local illustration | URL-encoded, public HTTPS image URL up to 1024 characters, without credentials or private parameters |
+| `background` | Local illustration | Replaces the illustration beside the profile. Use a URL-encoded, public HTTPS image URL up to 1024 characters, without credentials or private parameters |
 | `cache_seconds` | Environment or `1800` | CDN cache duration in seconds, clamped to 1800–86400 |
 
 Each list accepts up to 20 comma-separated, case-insensitive repository names without an owner prefix. Forks still require `includeFork=true`. Unavailable or renamed repositories are skipped. Exclusions can require an extra page of results.
