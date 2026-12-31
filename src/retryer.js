@@ -21,7 +21,7 @@ const retryer = async (fetcher, variables, retries = 0) => {
   try {
     logger.log(`Trying ${tokenKey}`)
     let response = await fetcher(variables, token, retries)
-    const isRateExceeded = response.data.errors && response.data.errors[0].type === 'RATE_LIMITED'
+    const isRateExceeded = response.data.errors?.some(({ type }) => type === 'RATE_LIMITED')
     if (isRateExceeded) {
       logger.log(`${tokenKey} Rate Limited`)
       retries++

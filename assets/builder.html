@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="配置和预览 Gitfolio 作品集，生成可分享的链接。" />
+    <title>作品集配置 · Gitfolio</title>
+    <link rel="stylesheet" href="/assets/builder.css" />
+    <script src="/assets/builder.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="wordmark">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="currentColor" />
+            <path d="M11 10v12m10-11c0 5-4 6-10 6" stroke="white" fill="none" stroke-width="1.65" />
+            <path
+              d="M11 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10-11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"
+              stroke="white"
+              fill="currentColor"
+              stroke-width="1.4"
+            />
+          </svg>
+          <span>Gitfolio</span>
+        </div>
+        <div class="locale-switch segmented" role="group" aria-label="界面语言" data-i18n-aria="interfaceLanguage">
+          <button type="button" data-locale="zh" aria-pressed="true" lang="zh-CN">中文</button>
+          <button type="button" data-locale="en" aria-pressed="false" lang="en">English</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="intro">
+        <div class="intro-copy">
+          <h1 data-i18n="heading">配置你的作品集</h1>
+          <p data-i18n="intro">用 GitHub 用户名生成作品集，实时预览样式和项目，复制链接即可分享。</p>
+        </div>
+        <svg
+          class="branch-art"
+          viewBox="0 0 318 112"
+          width="318"
+          height="112"
+          aria-hidden="true"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M26 69c22-1 38 1 56 0 40-1 29-42 65-42l35 1m-100 41c25 0 33 20 61 20l101-1c23 0 30-15 31-32"
+            stroke="#a8baf0"
+            stroke-width="2"
+          />
+          <path d="M25 73c19 0 41 3 61-1 34-8 31-38 58-42" stroke="#dbe5ff" stroke-width="1.2" />
+          <path d="M112 81c14 8 20 14 46 13l85-2" stroke="#dde6fc" stroke-width="1.3" stroke-dasharray="3 6" />
+          <path d="M178 14l22 1 1 25-22 1-1-27Z" fill="#e7eeff" stroke="#7393ed" stroke-width="1.25" />
+          <path d="M185 22l9 1m-9 5h10m-10 5 7-1" stroke="#567bdf" stroke-width="1.15" />
+          <path d="M241 13c17 0 50-1 66 1l-1 42-65 1V13Z" fill="#fff" stroke="#8aa4eb" stroke-width="1.55" />
+          <path d="M244 15c17 1 49-1 59 1m-62 8h65" stroke="#a6b9ee" stroke-width="1.2" />
+          <path d="M247 19h1m4 0h1m4 0h1" stroke="#6f8de6" stroke-width="1.4" />
+          <path d="M252 34h13v12h-13zm19 1 23-1m-23 5h19m-19 5 15-1" stroke="#809ded" stroke-width="1.25" />
+          <circle cx="25" cy="69" r="5.5" fill="#eef3ff" stroke="#7494ee" stroke-width="1.6" />
+          <circle cx="82" cy="69" r="4.5" fill="#fff" stroke="#6a8cec" stroke-width="1.6" />
+          <circle cx="159" cy="89" r="4" fill="#f5f8ff" stroke="#8ea9f0" stroke-width="1.45" />
+          <path d="M10 47h9m-4-5-1 10m202 18 7-1m-4-4v9m78 11h8m-4-4v8" stroke="#a4b9f2" stroke-width="1.3" />
+        </svg>
+      </div>
+
+      <div class="workspace">
+        <section class="settings panel" aria-labelledby="settings-title">
+          <div class="settings-header">
+            <h2 id="settings-title" data-i18n="settings">作品集设置</h2>
+            <a class="jump-link" href="#preview" data-i18n="jumpToPreview">查看预览</a>
+          </div>
+
+          <form id="builder-form" novalidate autocomplete="off">
+            <div class="form-section">
+              <div class="field">
+                <label for="username" data-i18n="username">GitHub 用户名</label>
+                <div class="username-input">
+                  <span aria-hidden="true">@</span>
+                  <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    value="wangningkai"
+                    spellcheck="false"
+                    autocapitalize="none"
+                    aria-describedby="username-error"
+                    required
+                  />
+                </div>
+                <p class="field-error" id="username-error" hidden></p>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="theme" data-i18n="theme">主题</label>
+                  <select id="theme" name="theme">
+                    <option value="auto" data-i18n="auto">跟随系统</option>
+                    <option value="light" data-i18n="light">浅色</option>
+                    <option value="dark" data-i18n="dark">深色</option>
+                    <option value="dracula">Dracula</option>
+                    <option value="ocean" data-i18n="ocean">海洋</option>
+                    <option value="forest" data-i18n="forest">森林</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="lang" data-i18n="portfolioLanguage">作品集语言</label>
+                  <select id="lang" name="lang">
+                    <option value="en" data-i18n="english">英文</option>
+                    <option value="zh" data-i18n="chinese">中文</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-section projects"
+              role="group"
+              aria-labelledby="projects-title"
+              aria-describedby="stars-note"
+            >
+              <h3 id="projects-title" data-i18n="projects">项目和统计</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="repoNum" data-i18n="repoNum">仓库数量</label>
+                  <input
+                    id="repoNum"
+                    name="repoNum"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="100"
+                    value="30"
+                    aria-describedby="repoNum-error"
+                    required
+                  />
+                  <p class="field-error" id="repoNum-error" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="sort" data-i18n="sort">排序方式</label>
+                  <select id="sort" name="sort">
+                    <option value="stars" data-i18n="sortStars">星标最多</option>
+                    <option value="updated" data-i18n="sortUpdated">最近更新</option>
+                  </select>
+                </div>
+              </div>
+              <div class="toggle-list">
+                <label class="toggle-row">
+                  <span data-i18n="includeFork">显示 Fork 仓库</span>
+                  <input type="checkbox" name="includeFork" role="switch" />
+                </label>
+                <label class="toggle-row">
+                  <span data-i18n="pinned">置顶项目优先</span>
+                  <input type="checkbox" name="pinned" role="switch" />
+                </label>
+                <label class="toggle-row">
+                  <span data-i18n="heatmap">显示贡献热力图</span>
+                  <input type="checkbox" name="heatmap" role="switch" />
+                </label>
+                <label class="toggle-row">
+                  <span data-i18n="languages">显示语言统计</span>
+                  <input type="checkbox" name="languages" role="switch" />
+                </label>
+              </div>
+              <p class="hint" id="stars-note" data-i18n="starsNote">
+                星标数仅统计展示的项目。开启置顶优先后，符合筛选条件的置顶项目会排在前面。
+              </p>
+            </div>
+
+            <details class="advanced">
+              <summary>
+                <span data-i18n="advanced">高级设置</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              <div class="advanced-content">
+                <div class="field">
+                  <label for="include" data-i18n="include">仅包含以下仓库</label>
+                  <input
+                    id="include"
+                    name="include"
+                    type="text"
+                    placeholder="repo-one, repo-two"
+                    spellcheck="false"
+                    autocapitalize="none"
+                    aria-describedby="filters-note include-error"
+                  />
+                  <p class="field-error" id="include-error" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="exclude" data-i18n="exclude">排除以下仓库</label>
+                  <input
+                    id="exclude"
+                    name="exclude"
+                    type="text"
+                    placeholder="demo, archive"
+                    spellcheck="false"
+                    autocapitalize="none"
+                    aria-describedby="filters-note exclude-error"
+                  />
+                  <p class="field-error" id="exclude-error" hidden></p>
+                </div>
+                <p class="hint" id="filters-note" data-i18n="filtersNote">
+                  填写仓库名，用英文逗号分隔，每项最多 20 个。排除规则优先。
+                </p>
+                <div class="field">
+                  <label for="background" data-i18n="background">背景图片地址</label>
+                  <input
+                    id="background"
+                    name="background"
+                    type="url"
+                    placeholder="https://…"
+                    spellcheck="false"
+                    aria-describedby="background-error"
+                  />
+                  <p class="field-error" id="background-error" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="cache_seconds" data-i18n="cache">缓存时间（秒）</label>
+                  <input
+                    id="cache_seconds"
+                    name="cache_seconds"
+                    type="number"
+                    inputmode="numeric"
+                    min="1800"
+                    max="86400"
+                    placeholder="1800"
+                    aria-describedby="cache-note cache_seconds-error"
+                  />
+                  <p class="hint" id="cache-note" data-i18n="cacheNote">选填，范围为 1800 到 86400。</p>
+                  <p class="field-error" id="cache_seconds-error" hidden></p>
+                </div>
+              </div>
+            </details>
+          </form>
+        </section>
+
+        <section class="preview panel" id="preview" aria-labelledby="preview-title">
+          <div class="preview-header">
+            <h2 id="preview-title" data-i18n="preview">实时预览</h2>
+            <div class="actions">
+              <a
+                class="action action-open"
+                id="open-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled="true"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M13 5h6v6m0-6-9 9m8 0v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" />
+                </svg>
+                <span data-i18n="open">打开作品集</span>
+              </a>
+              <button type="button" class="action action-copy" id="copy-link" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="11" height="11" rx="2" />
+                  <path d="M15 5H7a2 2 0 0 0-2 2v8" />
+                </svg>
+                <span data-i18n="copy">复制链接</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="preview-chrome">
+            <div class="address">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M10 13a4 4 0 0 0 6 .2l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7m.4 4.8a4 4 0 0 0-6-.2l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"
+                />
+              </svg>
+              <input
+                id="generated-link"
+                type="text"
+                readonly
+                spellcheck="false"
+                aria-label="作品集链接"
+                data-i18n-aria="linkLabel"
+                placeholder="/u/wangningkai"
+              />
+            </div>
+            <div class="viewport-switch segmented" role="group" aria-label="预览尺寸" data-i18n-aria="viewport">
+              <button
+                type="button"
+                id="desktop-preview"
+                aria-pressed="true"
+                aria-label="桌面预览"
+                data-i18n-aria="desktop"
+                data-i18n-title="desktop"
+                title="桌面预览"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.5" y="4.5" width="17" height="12" rx="2" />
+                  <path d="M9 20h6m-3-3.5V20" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="mobile-preview"
+                aria-pressed="false"
+                aria-label="移动预览"
+                data-i18n-aria="mobile"
+                data-i18n-title="mobile"
+                title="移动预览"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="7" y="3" width="10" height="18" rx="2" />
+                  <path d="M11 17.5h2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="preview-notice" id="preview-notice" role="status" aria-live="polite" hidden></p>
+          <div class="preview-stage" id="preview-stage">
+            <iframe id="portfolio-preview" title="作品集预览" data-i18n-title="frameTitle"></iframe>
+          </div>
+          <div class="preview-footer">
+            <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+            <span id="preview-status" role="status" aria-live="polite">正在加载预览…</span>
+            <button type="button" class="retry" id="retry-preview" data-i18n="retry" hidden>重试</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

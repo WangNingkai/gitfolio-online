@@ -10,7 +10,7 @@
         },
         {
           "key": "X-Frame-Options",
-          "value": "DENY"
+          "value": "SAMEORIGIN"
         },
         {
           "key": "X-XSS-Protection",
@@ -26,7 +26,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'"
         }
       ]
     },
@@ -35,23 +35,36 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     }
   ],
-  "routes": [
+  "rewrites": [
     {
-      "src": "/",
-      "dest": "/api/index.js?username=wangningkai"
+      "source": "/",
+      "destination": "/api/index?username=wangningkai"
     },
     {
-      "src": "/user/(?<username>[^/]*)",
-      "dest": "/api/index.js?username=$username"
+      "source": "/u/:username",
+      "destination": "/api/index?username=:username"
     },
     {
-      "src": "/u/(?<username>[^/]*)",
-      "dest": "/api/index.js?username=$username"
+      "source": "/user/:username",
+      "destination": "/api/index?username=:username"
+    },
+    {
+      "source": "/api",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/builder",
+      "destination": "/assets/builder.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{assets/themes/*.css,src/templates/*.hbs}"
+    }
+  }
 }

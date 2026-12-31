@@ -1,146 +1,98 @@
 const renderInfo = require('../src/render')
 
-describe('renderInfo', () => {
-  const mockUser = {
-    login: 'testuser',
-    name: 'Test User',
-    avatarUrl: 'https://example.com/avatar.png',
-    url: 'https://github.com/testuser',
-    bioHTML: '<div>Test Bio</div>',
-    websiteUrl: 'https://test.com',
-    company: 'Test Co',
-    location: 'Test City',
-    email: 'test@example.com',
-    isHireable: true,
-    followers: { totalCount: 100 },
-    following: { totalCount: 50 },
-    totalCommits: 1000,
-    repositories: {
-      nodes: [
-        {
-          name: 'repo1',
-          shortDescriptionHTML: 'desc1',
-          url: 'https://github.com/testuser/repo1',
-          isFork: false,
-          stargazers: { totalCount: 10 },
-          forkCount: 5,
-          primaryLanguage: { name: 'JavaScript' },
-        },
-        {
-          name: 'fork1',
-          url: 'https://github.com/testuser/fork1',
-          isFork: true,
-          stargazers: { totalCount: 2 },
-          forkCount: 0,
-          primaryLanguage: { name: 'HTML' },
-        },
-      ],
-    },
-  }
+const project = {
+  name: 'sample',
+  url: 'https://example.org/repo',
+  description: 'Useful project',
+  isFork: false,
+  primaryLanguage: { name: 'JavaScript', color: '#f1e05a' },
+  forkCount: 2,
+  stargazers: { totalCount: 10 },
+}
+const fork = { ...project, name: 'fork1', isFork: true, stargazers: { totalCount: 35 } }
+const user = {
+  name: 'Test User',
+  login: 'tester',
+  url: 'https://example.org',
+  avatarUrl: 'https://example.org/avatar.png',
+  bio: 'Example',
+  websiteUrl: 'https://example.org',
+  totalCommits: 34,
+  followers: { totalCount: 2 },
+  following: { totalCount: 3 },
+  repositories: { nodes: [project, fork] },
+}
 
-  it('should render HTML correctly for default theme', async () => {
-    const html = await renderInfo(mockUser, { theme: 'dark', includeFork: false })
-    expect(html).toContain('Test User')
-    expect(html).toContain('repo1')
-    expect(html).not.toContain('fork1')
-    // Check for dark theme specific style (CSS not minified, has spaces)
-    expect(html).toContain('--bg-color: #0a0a0a')
+function page(data = user, options) {
+  const html = renderInfo(data, options)
+  return new DOMParser().parseFromString(html, 'text/html')
+}
+
+describe('作品集模板', () => {
+  it.each(['auto', 'dark', 'light', 'dracula', 'ocean', 'forest'])('主题 %s 可用，无需脚本和加载遮罩', (theme) => {
+    const doc = page(user, { theme })
+    expect(doc.documentElement.dataset.theme).toBe(theme)
+    expect(doc.querySelector('style').textContent).toContain('--bg-color:')
+    expect(doc.querySelector('script,#loading')).toBeNull()
+    expect(doc.querySelector('h1').textContent).toBe(user.name)
+    expect(doc.querySelector('meta[property="og:image"]').content).toBe(user.avatarUrl)
+    expect(doc.querySelector('h3').textContent).toContain(project.name)
+    expect(doc.querySelector('#forks')).toBeNull()
+    expect(doc.querySelector('#about').textContent).toContain('10 stars on displayed projects')
+    expect(doc.querySelector('#about').textContent).toContain('34 commits in the past year')
   })
-
-  it('should include forks when includeFork is true', async () => {
-    const html = await renderInfo(mockUser, { theme: 'light', includeFork: true })
-    expect(html).toContain('repo1')
-    expect(html).toContain('fork1')
-    // Check for light theme specific style
-    expect(html).toContain('--bg-color: #fafafa')
+  it('无效主题回退为自动，空值和零提交可显示', () => {
+    const doc = page({ login: 'zero', repositories: null, totalCommits: 0 }, { theme: 'unknown' })
+    expect(doc.documentElement.dataset.theme).toBe('auto')
+    expect(doc.querySelector('style').textContent).toContain('prefers-color-scheme')
+    expect(doc.querySelector('h1').textContent).toBe('zero')
+    expect(doc.querySelector('.empty')).not.toBeNull()
+    expect(doc.querySelector('#about').textContent).toContain('0 commits')
+    expect(doc.body.textContent).not.toMatch(/undefined|null|NaN/)
+    expect(doc.querySelector('.available')).toBeNull()
   })
-
-  it('should handle missing optional fields', async () => {
-    const minimalUser = {
-      ...mockUser,
-      name: null,
-      company: null,
-      location: null,
-    }
-    const html = await renderInfo(minimalUser, { theme: 'dark' })
-    expect(html).toContain('testuser')
-    // Should not contain null or undefined visible text
-    expect(html).not.toContain('null')
-    expect(html).not.toContain('undefined')
-  })
-
-  it('空仓库列表时不应 crash', async () => {
-    const userWithNoRepos = { ...mockUser, repositories: { nodes: [] } }
-    const html = await renderInfo(userWithNoRepos, { theme: 'dark' })
-    expect(html).toContain('testuser')
-  })
-
-  it('repositories 为 null 时不应 crash', async () => {
-    const userWithNullRepos = { ...mockUser, repositories: null }
-    const html = await renderInfo(userWithNullRepos, { theme: 'dark' })
-    expect(html).toContain('testuser')
-  })
-
-  it('bioHTML 含有 XSS 时应被 sanitize', async () => {
-    const xssUser = {
-      ...mockUser,
-      bioHTML: '<script>alert(1)</script><div>safe</div>',
-    }
-    const html = await renderInfo(xssUser, { theme: 'dark' })
-    expect(html).not.toContain('<script>alert(1)</script>')
-    expect(html).toContain('safe')
-  })
-
-  it('repo.shortDescriptionHTML 含有 XSS 时应被 sanitize', async () => {
-    const xssUser = {
-      ...mockUser,
-      repositories: {
-        nodes: [
-          {
-            ...mockUser.repositories.nodes[0],
-            shortDescriptionHTML: '<img src=x onerror=alert(1)>desc',
-          },
-        ],
+  it('中文、隐藏或显示派生仓库、语言图及贡献热力图', () => {
+    const data = {
+      ...user,
+      isHireable: true,
+      contributionsCollection: {
+        contributionCalendar: { weeks: [{ contributionDays: [{ date: '2026-01-01', contributionCount: 12 }] }] },
       },
     }
-    const html = await renderInfo(xssUser, { theme: 'dark' })
-    expect(html).not.toContain('onerror=alert(1)')
-    expect(html).toContain('desc')
+    const doc = page(data, { lang: 'zh', includeFork: true, languages: true, heatmap: true })
+    expect(doc.documentElement.lang).toBe('zh-CN')
+    expect(doc.querySelector('#forks h3').textContent).toContain('fork1')
+    expect(doc.querySelector('#about').textContent).toContain('45 展示项目获得的星标')
+    expect(doc.querySelector('.available').textContent).toBe('接受工作机会')
+    expect(doc.querySelector('.languages b').textContent).toBe('2')
+    expect(doc.querySelector('.calendar i').dataset.level).toBe('3')
+    expect(doc.querySelector('.calendar i').style.gridRow).toBe('5')
+    expect(page(data).querySelector('.calendar,.languages')).toBeNull()
   })
-
-  it('无效 theme 时降级为 auto theme', async () => {
-    const html = await renderInfo(mockUser, { theme: 'nonexistent-theme' })
-    // auto theme 使用 prefers-color-scheme
-    expect(html).toContain('prefers-color-scheme')
+  it('置顶 Fork 先于普通原创项目展示且不重复计入星标', () => {
+    const doc = page(
+      { ...user, repositories: { nodes: [{ ...fork, isPinned: true }, project] } },
+      { includeFork: true },
+    )
+    expect(doc.querySelector('[data-portfolio] section').id).toBe('pinned')
+    expect(doc.querySelector('#pinned .pin').textContent).toBe('Fork')
+    expect(doc.querySelectorAll('.project')).toHaveLength(2)
+    expect(doc.querySelector('#forks')).toBeNull()
+    expect(doc.querySelector('#about').textContent).toContain('45 stars')
   })
-
-  it('repo 名称含特殊字符时应被转义', async () => {
-    const specialUser = {
-      ...mockUser,
+  it('简介、项目名和描述作为纯文本渲染，语言颜色非法时回退', () => {
+    const text = '<strong>"<&</strong>'
+    const doc = page({
+      ...user,
+      bio: text,
       repositories: {
-        nodes: [
-          {
-            ...mockUser.repositories.nodes[0],
-            name: '<evil>"test"',
-          },
-        ],
+        nodes: [{ ...project, name: text, description: text, primaryLanguage: { name: 'X', color: 'invalid' } }],
       },
-    }
-    const html = await renderInfo(specialUser, { theme: 'dark' })
-    expect(html).not.toContain('<evil>')
-    expect(html).toContain('&lt;evil&gt;')
-  })
-
-  it('isHireable 为 false 时不显示 Available for hire', async () => {
-    const notHireable = { ...mockUser, isHireable: false }
-    const html = await renderInfo(notHireable, { theme: 'dark' })
-    // 应该是 display:none
-    expect(html).toContain('display:none')
-  })
-
-  it('totalCommits 为 0 时正常渲染', async () => {
-    const zeroCommits = { ...mockUser, totalCommits: 0 }
-    const html = await renderInfo(zeroCommits, { theme: 'dark' })
-    expect(html).toContain('0 commits')
+    })
+    expect(doc.querySelector('.bio').textContent).toBe(text)
+    expect(doc.querySelector('h3').textContent).toContain(text)
+    expect(doc.querySelector('.project p').textContent).toBe(text)
+    expect(doc.querySelector('.project strong,.bio strong')).toBeNull()
+    expect(doc.querySelector('.language i').getAttribute('style')).toContain('#8b8b8b')
   })
 })

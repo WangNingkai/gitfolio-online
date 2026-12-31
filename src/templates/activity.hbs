@@ -1,0 +1,18 @@
+{{#if weeks}}
+  <section class="activity">
+    <h2>{{t.activity}}</h2>
+    <div class="calendar">
+      {{#each weeks}}<div>{{#each this}}<i data-level="{{level}}" style="grid-row:{{day}}" title="{{date}} · {{count}}"><span>{{date}} · {{count}}</span></i>{{/each}}</div>{{/each}}
+    </div>
+    <div class="key">{{t.less}} <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> {{t.more}}</div>
+  </section>
+{{/if}}
+{{#if languages}}
+  <section class="languages">
+    <h2>{{t.languages}}</h2>
+    <div class="bar" aria-hidden="true">{{#each languages}}<i style="flex:{{count}};background:{{color}}"></i>{{/each}}</div>
+    <div class="meta">
+      {{#each languages}}<span><i style="background:{{color}}"></i>{{language}} <b>{{count}}</b></span>{{/each}}
+    </div>
+  </section>
+{{/if}}

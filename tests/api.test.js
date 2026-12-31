@@ -6,7 +6,6 @@ jest.mock('../src/render')
 
 const fetchInfo = require('../src/fetch')
 const renderInfo = require('../src/render')
-const { renderError } = require('../src/utils')
 
 /**
  * 构造 mock Express-like req/res
@@ -37,7 +36,7 @@ const mockUserInfo = {
   name: 'Test User',
   avatarUrl: 'https://example.com/avatar.png',
   url: 'https://github.com/testuser',
-  bioHTML: '<div>Test Bio</div>',
+  bio: 'Test Bio',
   websiteUrl: 'https://test.com',
   company: 'Test Co',
   location: 'Test City',
@@ -74,7 +73,7 @@ describe('api/index.js', () => {
     it('有效 username 正常处理', async () => {
       const { req, res } = mockReqRes({ username: 'validuser' })
       await handler(req, res)
-      expect(fetchInfo).toHaveBeenCalledWith('validuser', 30)
+      expect(fetchInfo).toHaveBeenCalledWith('validuser', 30, expect.objectContaining({ includeFork: false }))
     })
   })
 
@@ -82,26 +81,26 @@ describe('api/index.js', () => {
     it('repoNum 超出范围时 clamp 到 1-100', async () => {
       const { req, res } = mockReqRes({ username: 'validuser', repoNum: '999' })
       await handler(req, res)
-      expect(fetchInfo).toHaveBeenCalledWith('validuser', 100)
+      expect(fetchInfo).toHaveBeenCalledWith('validuser', 100, expect.objectContaining({ includeFork: false }))
     })
 
     it('repoNum 为 0 时 fallback 到默认值 30', async () => {
       const { req, res } = mockReqRes({ username: 'validuser', repoNum: '0' })
       await handler(req, res)
       // parseInt('0') || 30 = 30，再 clamp 到 [1,100] = 30
-      expect(fetchInfo).toHaveBeenCalledWith('validuser', 30)
+      expect(fetchInfo).toHaveBeenCalledWith('validuser', 30, expect.objectContaining({ includeFork: false }))
     })
 
     it('repoNum 默认为 30', async () => {
       const { req, res } = mockReqRes({ username: 'validuser' })
       await handler(req, res)
-      expect(fetchInfo).toHaveBeenCalledWith('validuser', 30)
+      expect(fetchInfo).toHaveBeenCalledWith('validuser', 30, expect.objectContaining({ includeFork: false }))
     })
 
     it('repoNum 非数字时默认为 30', async () => {
       const { req, res } = mockReqRes({ username: 'validuser', repoNum: 'abc' })
       await handler(req, res)
-      expect(fetchInfo).toHaveBeenCalledWith('validuser', 30)
+      expect(fetchInfo).toHaveBeenCalledWith('validuser', 30, expect.objectContaining({ includeFork: false }))
     })
   })
 
@@ -154,5 +153,67 @@ describe('api/index.js', () => {
       await handler(req, res)
       expect(res._body).toBe('<html>portfolio</html>')
     })
+  })
+})
+
+describe('配置与响应边界', () => {
+  const original = process.env.CACHE_SECONDS
+  beforeEach(() => {
+    jest.clearAllMocks()
+    fetchInfo.mockResolvedValue(mockUserInfo)
+    renderInfo.mockResolvedValue('ok')
+    process.env.CACHE_SECONDS = '3600'
+  })
+  afterEach(() => {
+    if (original === undefined) delete process.env.CACHE_SECONDS
+    else process.env.CACHE_SECONDS = original
+  })
+
+  it.each([
+    [undefined, 3600],
+    ['abc', 3600],
+    ['600', 1800],
+    ['60s', 3600],
+    ['7200', 7200],
+    ['0', 1800],
+  ])('缓存参数 %s 应得到 %i 秒', async (cache_seconds, expected) => {
+    const { req, res } = mockReqRes({ username: 'sample', cache_seconds })
+    await handler(req, res)
+    expect(res._headers['Cache-Control']).toBe(`public, max-age=0, s-maxage=${expected}, stale-while-revalidate=1800`)
+  })
+  it('非法环境变量回退到默认值', async () => {
+    process.env.CACHE_SECONDS = 'invalid'
+    const { req, res } = mockReqRes({ username: 'sample' })
+    await handler(req, res)
+    expect(res._headers['Cache-Control']).toContain('s-maxage=1800')
+  })
+  it.each([
+    { include: 'a,,b' },
+    { exclude: 'owner/name' },
+    { include: Array(21).fill('a').join(',') },
+    { include: ['a', 'b'] },
+    { background: 'http://example.com' },
+    { background: 'https:example.com' },
+    { background: 'https://example.org/invalid url' },
+    { background: 'https://test@example.com/bg.jpg' },
+    { username: ['sample'] },
+  ])('无效参数 %j 不调用 GitHub', async (query) => {
+    const { req, res } = mockReqRes({ username: 'sample', ...query })
+    await handler(req, res)
+    expect(res._status).toBe(400)
+    expect(res._headers['Cache-Control']).toBe('no-store')
+    expect(fetchInfo).not.toHaveBeenCalled()
+  })
+  it.each([404, 502, 500])('错误页 %i 不缓存，不回显上游错误', async (code) => {
+    const { req, res } = mockReqRes({ username: 'sample', lang: 'zh' })
+    const err = new Error('upstream detail')
+    if (code === 404) err.code = 'NOT_FOUND'
+    if (code === 500) renderInfo.mockRejectedValueOnce(err)
+    else fetchInfo.mockRejectedValueOnce(err)
+    await handler(req, res)
+    expect(res._status).toBe(code)
+    expect(res._headers['Cache-Control']).toBe('no-store')
+    expect(res._body).toContain('lang="zh-CN"')
+    expect(res._body).not.toContain('upstream detail')
   })
 })

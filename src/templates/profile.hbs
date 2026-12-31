@@ -1,0 +1,18 @@
+<aside id="profile" aria-label="{{t.profile}}">
+  {{#if background}}<img class="backdrop" src="{{background}}" alt="" referrerpolicy="no-referrer">{{/if}}
+  <div class="identity">
+    {{#if avatar}}<img class="avatar" width="120" height="120" src="{{avatar}}" alt="" fetchpriority="high">{{/if}}
+    <h1>{{#if user.name}}{{user.name}}{{else}}{{user.login}}{{/if}}</h1>
+    <a class="handle" href="{{url}}" target="_blank" rel="noopener noreferrer">@{{user.login}} ↗</a>
+    {{#if user.bio}}<p class="bio">{{user.bio}}</p>{{/if}}
+    <div id="about">
+      <p><strong>{{followers}}</strong> {{t.followers}} · <strong>{{following}}</strong> {{t.following}}</p>
+      <p><strong>{{stars}}</strong> {{t.stars}}</p>
+      <p><strong>{{commits}}</strong> {{t.commits}}</p>
+    </div>
+    {{#if user.company}}<p>{{user.company}}</p>{{/if}}
+    {{#if user.location}}<p>{{user.location}}</p>{{/if}}
+    {{#if website}}<a class="website" href="{{website}}" target="_blank" rel="noopener noreferrer">{{website}}</a>{{/if}}
+    {{#if user.isHireable}}<p class="available">{{t.available}}</p>{{/if}}
+  </div>
+</aside>

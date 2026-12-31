@@ -48,268 +48,67 @@ Gitfolio 是一个零配置的个人作品集网站，能够自动获取并展�
 
 ---
 
-## 技术栈
-
-- **运行环境**: Node.js 12+
-- **模板引擎**: Handlebars
-- **HTTP 客户端**: Axios
-- **测试框架**: Jest
-- **代码风格**: Prettier + ESLint
-- **部署平台**: Vercel
-
----
-
-## 项目结构
-
-```
-gitfolio-online/
-├── api/                # Vercel 无服务器函数
-│   └── index.js        # 主 API 端点
-├── assets/             # 静态资源
-│   ├── index.html      # 基础 HTML 模板
-│   ├── index.css       # 全局样式
-│   └── themes/         # 主题 CSS 文件
-│       ├── dark.css
-│       ├── light.css
-│       ├── auto.css    # 自动跟随系统主题
-│       └── dracula.css
-├── src/                # 核心模块
-│   ├── fetch.js        # GitHub GraphQL API 获取器
-│   ├── render.js       # Handlebars 模板渲染器
-│   ├── retryer.js      # Token 轮换与重试逻辑
-│   └── utils.js        # 工具函数
-├── scripts/            # 开发脚本
-│   └── server.js       # 本地开发服务器
-├── tests/              # 测试文件
-│   └── render.test.js
-├── .env.example        # 环境变量模板
-├── package.json        # 项目配置
-└── vercel.json         # Vercel 部署配置
-```
-
----
-
 ## 快速开始
 
-**30 秒** 内让你拥有自己的作品集：
+使用 GitHub 用户名访问 `/u/{username}` 或 `/user/{username}`。首页 `/` 保留默认作品集，`/api?username={username}` 也返回 HTML。
 
-只需将 `{username}` 替换为你的 GitHub 用户名：
+打开自己部署的 `/builder`，输入用户名，选择主题、语言和展示项目。可在桌面与手机预览之间切换，复制链接或打开完整页面。配置保存在链接中，无需注册。也可以通过 `/builder?username=octocat` 预填用户名。配置页需要 JavaScript，作品集正文无需 JavaScript。
 
+```text
+/u/octocat
+/u/octocat?lang=zh&theme=ocean&pinned=true&sort=updated&repoNum=12
+/user/octocat?include=Hello-World,Spoon-Knife&languages=true&heatmap=true
 ```
-https://gitfolio-online.vercel.app/user/{username}
-# 或者使用短链接
-https://gitfolio-online.vercel.app/u/{username}
-```
-
-就这么简单！🎉
-
----
 
 ## 功能特性
 
-### 🎨 **多主题支持**
-
-通过单个 URL 参数在浅色、深色、自动和 dracula 主题之间切换。`auto` 主题会自动跟随你系统的颜色方案偏好。
-
-### 🔄 **实时更新**
-
-自动获取你最新的 GitHub 活动（智能缓存）。
-
-### ⚡ **极速访问**
-
-基于 Vercel 边缘网络构建，全球超快访问速度。
-
-### 🛠️ **高度可定制**
-
-通过 URL 参数精细调整作品集的各个方面。
-
-### 🚀 **零配置**
-
-无需配置文件、无需构建步骤、无需部署——开箱即用。
-
-### 📦 **仓库筛选**
-
-选择要展示的仓库（包含/排除 fork，限制数量）。
-
----
+- 使用 GitHub GraphQL、Node.js 和 Handlebars 在服务端生成作品集。默认只需一次 GitHub 请求，同进程、同数据参数的并发访问共用进行中的请求。请求完成或失败后释放，页面缓存交给 CDN。
+- 展示用户本人拥有的公开仓库。按星标数或更新时间降序排列，可优先展示符合条件的 GitHub 置顶项目。置顶项目单独排在最前，其余项目按原创和 Fork 分区展示，数量限制在分区前生效。
+- 提交数来自 GitHub 近一年的 [totalCommitContributions](https://docs.github.com/en/graphql/reference/users)，不叠加提交搜索结果。贡献热力图显示每天的所有贡献，包含提交以外的活动。颜色分界为每天 1、4、8、16 次贡献。
+- 星标只累计实际展示的项目。语言图按仓库的主要语言统计项目数，忽略没有主要语言的仓库。数值与 GitHub 上按代码字节数计算的比例可能不同。
+- 页面使用本地样式、系统字体和 SVG 图形。简介及项目描述使用纯文本。头像和自定义背景图由浏览器直接加载。
 
 ## 个性化配置
 
-### 主题切换
+| 参数 | 默认值 | 可选值与说明 |
+| --- | --- | --- |
+| `theme` | `auto` | 跟随系统，或指定 `light`、`dark`、`dracula`、`ocean`、`forest`。未知值回退到 `auto` |
+| `lang` | `en` | `zh` 中文或 `en` 英文，独立于配置页界面语言 |
+| `repoNum` | `30` | 最多展示 1～100 个项目。0 或格式错误时使用默认值 |
+| `sort` | `stars` | `stars` 星标数或 `updated` 最近更新时间 |
+| `includeFork` | `false` | 设为 `true` 展示 Fork |
+| `pinned` | `false` | 设为 `true` 优先选取置顶项目，每组内仍按 `sort` 排序 |
+| `include` | 空 | 只显示指定的仓库，不受前 100 名限制 |
+| `exclude` | 空 | 隐藏指定的仓库，优先于 `include` 和置顶 |
+| `languages` | `false` | 设为 `true` 展示主要语言分布 |
+| `heatmap` | `false` | 设为 `true` 请求并展示近一年贡献热力图 |
+| `background` | 本地插画 | 经 URL 编码的公开 HTTPS 图片地址，最多 1024 个字符，不含账号密码。勿使用带私密参数的链接 |
+| `cache_seconds` | 环境变量或 `1800` | CDN 缓存秒数，限定在 1800～86400 |
 
-在内置主题之间切换：
-
-```
-https://gitfolio-online.vercel.app/u/{username}?theme=dark
-https://gitfolio-online.vercel.app/u/{username}?theme=light
-https://gitfolio-online.vercel.app/u/{username}?theme=auto     # 跟随系统偏好
-https://gitfolio-online.vercel.app/u/{username}?theme=dracula  # Dracula 配色方案
-```
-
-### 包含/排除 Fork 仓库
-
-控制是否显示 fork 的仓库：
-
-```
-https://gitfolio-online.vercel.app/u/{username}?includeFork=true
-https://gitfolio-online.vercel.app/u/{username}?includeFork=false
-```
-
-### 所有参数
-
-| 参数            | 类型    | 说明                 | 默认值  | 示例                         |
-| --------------- | ------- | -------------------- | ------- | ---------------------------- |
-| `username`      | string  | GitHub 用户名        | -       | `wangningkai`                |
-| `theme`         | string  | 内置主题名称         | `dark`  | `dark`, `light`, `auto`, `dracula` |
-| `includeFork`   | boolean | 是否显示 fork 的仓库 | `false` | `true`, `false`              |
-| `repoNum`       | number  | 显示的仓库数量       | `30`    | `10`, `20`, `50`             |
-| `cache_seconds` | number  | 缓存时长（秒）       | `1800`  | `600`, `3600`                |
-
-### 参数组合示例
-
-组合多个参数使用：
-
-```
-https://gitfolio-online.vercel.app/u/wangningkai?theme=light&includeFork=true&repoNum=50
-```
-
----
-
-## 在线演示
-
-查看这些在线示例：
-
-- **[wangningkai](https://gitfolio-online.vercel.app/u/wangningkai)** - 包含 fork 的完整作品集
-- **[torvalds](https://gitfolio-online.vercel.app/u/torvalds)** - Linux 创作者的资料
-- **[gaearon](https://gitfolio-online.vercel.app/u/gaearon)** - React 核心团队成员
-
----
+`include` 和 `exclude` 各接受最多 20 个仓库名，以逗号分隔，不区分大小写，不带所有者前缀。过滤规则始终生效，指定的 Fork 仍需开启 `includeFork`。已删除、已更名或不可见的仓库会被略过。排除项目后可能追加分页查询。
 
 ## 本地开发
 
-想在本地运行 Gitfolio？按照以下步骤操作：
-
-### 前置要求
-
-- Node.js 12+
-- GitHub Personal Access Token（调用 GitHub GraphQL API 必需）
-
-### 安装
+使用 Node.js 22.18+（22.x）或 24.x 和 npm。首次使用时创建本地配置，已有 `.env` 时保留原文件。
 
 ```bash
-# 克隆仓库
-git clone https://github.com/wangningkai/gitfolio-online.git
-cd gitfolio-online
-
-# 安装依赖
-pnpm install
-# 或
-npm install
+npm ci
+cp -n .env.example .env
+npm start
 ```
 
-### 配置
+在 `.env` 中设置 `PAT_1`，使用仅能读取公开数据的 [GitHub Personal Access Token](https://github.com/settings/tokens)。可按编号连续配置 `PAT_2` 至 `PAT_8`。遇到 GitHub GraphQL 限流或凭据失效时会尝试下一个已配置的令牌。不要将令牌放入 URL 或提交到 Git。
 
-基于 `.env.example` 创建 `.env` 文件：
-
-```env
-# GitHub Personal Access Token（调用 GitHub GraphQL API 必需）
-# 在 https://github.com/settings/tokens 创建
-# 所需权限：无（公开仓库）或 'repo'（私有仓库）
-PAT_1=你的_github_token_这里
-
-# 可选：额外的 token 用于限速轮换（支持 PAT_1 ~ PAT_8）
-# 当触发限速时，系统会自动轮换到下一个 token
-# PAT_2=你的第二个_token
-# PAT_3=你的第三个_token
-
-# 自定义缓存时长（秒，可选，范围 30min~24h）
-CACHE_SECONDS=1800
-```
-
-### 本地运行
-
-```bash
-# 启动开发服务器（支持热重载）
-pnpm dev
-# 或
-npm run dev
-
-# 或指定端口启动
-PORT=3000 npm run dev
-```
-
-访问 `http://localhost:3000/u/{username}` 查看你的作品集。
-
-### 运行测试
-
-```bash
-# 运行所有测试
-pnpm test
-# 或
-npm test
-
-# 以监视模式运行测试
-pnpm test -- --watch
-```
-
----
+- `npm start` 默认访问 [配置页](http://127.0.0.1:4000/builder) 或 [作品集](http://127.0.0.1:4000/u/octocat)。使用 `SERVER_PORT` 或 `PORT` 修改端口。
+- `npm run dev` 启动监听和 BrowserSync，访问 [本地预览](http://localhost:3000/builder)。`npm run dev:server` 只监听服务端。
+- `npm run lint` 和 `npm test -- --runInBand` 分别运行 ESLint 和 Jest。测试使用模拟数据，无需 GitHub 令牌。
+- 页面模板位于 `src/templates/`，公共样式在 `assets/index.css`，主题变量在 `assets/themes/`，配置页使用 `assets/builder.*`。
 
 ## 部署
 
-### 部署到 Vercel（推荐）
+在 Vercel 中导入仓库，选择受支持的 Node.js 版本并设置 `PAT_1`。保留 `vercel.json` 中的路由、模板文件打包规则和同源预览设置。部署后检查 `/builder`、`/u/octocat` 和 `/user/octocat?lang=zh`。
 
-点击下方按钮部署到你自己的 Vercel 实例：
-
-[![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/import/project?template=https://github.com/wangningkai/gitfolio-online)
-
-**为什么要部署自己的实例？**
-
-- **避免限流**：GitHub API 有 5,000 次/小时的请求限制
-- **自定义配置**：完全控制缓存和主题设置
-- **隐私保护**：你自己的实例和数据分析
-- **品牌定制**：添加自己的域名和自定义样式
-
-### 部署到其他平台
-
-Gitfolio 可在任何 Node.js 托管平台上运行：
-
-- **Netlify**：连接你的 Git 仓库
-- **Heroku**：使用 Heroku Node.js Buildpack
-- **Railway**：从 GitHub 一键部署
-- **Render**：部署为 Node.js 服务
-- **自托管**：运行在任何 VPS 或服务器上
-
----
-
-## 常见问题
-
-### 为什么需要部署自己的实例？
-
-GitHub API 有请求限制（5,000 次/小时）。如果多个用户共享同一个实例，在高峰时段可能会遇到限流错误。部署自己的实例可以确保持续稳定的性能。
-
-### 可以使用自定义主题吗？
-
-目前 Gitfolio 支持内置的浅色/深色/自动/dracula 主题。自定义主题支持计划在后续版本中推出。
-
-### 自动主题是如何工作的？
-
-`auto` 主题会检测你系统的颜色方案偏好（浅色或深色），并自动应用匹配的主题。这在所有支持 `prefers-color-scheme` 媒体查询的现代浏览器上都能工作。
-
-### 如何更新我的作品集？
-
-Gitfolio 会自动获取你最新的 GitHub 数据。更改可能需要最多 30 分钟才会显示（可通过 `cache_seconds` 参数配置）。
-
-### 有仓库数量限制吗？
-
-是的，默认情况下 Gitfolio 显示最多 30 个仓库。你可以通过 `repoNum` 参数调整（最多 100 个以确保性能）。
-
-### 可以隐藏特定仓库吗？
-
-目前你只能显示/隐藏所有 fork 的仓库。选择性隐藏仓库功能计划在后续版本中推出。
-
-### Token 轮换是如何工作的？
-
-如果你提供多个 token（PAT_1 到 PAT_8），当一个 token 达到 GitHub API 限速时，Gitfolio 会自动轮换到下一个 token，确保服务不中断。
+成功页面按 URL 参数、`CACHE_SECONDS` 环境变量、1800 秒默认值的顺序选择缓存时长。无效值回退，整数越界时使用边界值。缓存到期后允许在后台刷新期间继续提供旧页面最多 1800 秒。错误页使用 `no-store`。本地服务器不模拟 CDN。
 
 ---
 

@@ -65,6 +65,25 @@ describe('retryer', () => {
     expect(fetcher).toHaveBeenNthCalledWith(2, { username: 'test' }, 'test-token-2', 1)
   })
 
+  it('局部查询错误出现时仍重试 GraphQL 限流', async () => {
+    process.env.PAT_1 = 'test-token-1'
+    process.env.PAT_2 = 'test-token-2'
+
+    const fetcher = jest
+      .fn()
+      .mockResolvedValueOnce({
+        data: {
+          errors: [{ type: 'NOT_FOUND', path: ['user', 'repo0'] }, { type: 'RATE_LIMITED' }],
+        },
+      })
+      .mockResolvedValueOnce({ data: { errors: [] } })
+
+    await retryer(fetcher, {})
+
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(fetcher).toHaveBeenNthCalledWith(2, {}, 'test-token-2', 1)
+  })
+
   it('should retry on 401 Bad credentials', async () => {
     process.env.PAT_1 = 'test-token-1'
     process.env.PAT_2 = 'test-token-2'

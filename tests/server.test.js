@@ -1,0 +1,97 @@
+/** @jest-environment node */
+const axios = require('axios')
+const createServer = require('../scripts/server')
+jest.mock('axios')
+
+const original = process.env.PAT_1
+const server = createServer()
+let base
+beforeAll(async () => {
+  process.env.PAT_1 = 'mock-token'
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  base = 'http://127.0.0.1:' + server.address().port
+})
+afterAll(async () => {
+  if (original === undefined) delete process.env.PAT_1
+  else process.env.PAT_1 = original
+  await new Promise((resolve) => server.close(resolve))
+})
+beforeEach(() => {
+  axios.mockReset()
+  axios.mockImplementation(async ({ data: { variables } }) => {
+    const repo = {
+      name: 'portfolio',
+      url: 'https://example.com/project',
+      stargazers: { totalCount: 7 },
+      isFork: false,
+      owner: { login: variables.username },
+      visibility: 'PUBLIC',
+      primaryLanguage: { name: 'CSS', color: '#123456' },
+    }
+    return {
+      data: {
+        data: {
+          user: {
+            login: variables.username,
+            url: 'https://example.com',
+            contributionsCollection: {
+              totalCommitContributions: 8,
+              contributionCalendar: { weeks: [{ contributionDays: [{ date: '2026-01-01', contributionCount: 8 }] }] },
+            },
+            repositories: { nodes: [repo] },
+            repo0: repo,
+            pinnedItems: { nodes: [repo] },
+          },
+        },
+      },
+    }
+  })
+})
+it.each([
+  ['/', 'wangningkai'],
+  ['/u/sample', 'sample'],
+  ['/user/tester', 'tester'],
+  ['/api?username=example', 'example'],
+])('%s 直接返回可阅读的作品集', async (path, username) => {
+  const response = await fetch(base + path)
+  expect(response.status).toBe(200)
+  expect(response.headers.get('content-type')).toContain('text/html')
+  expect(response.headers.get('x-frame-options')).toBe('SAMEORIGIN')
+  expect(response.headers.get('cache-control')).toContain('s-maxage=')
+  const html = await response.text()
+  expect(html).toContain('@' + username)
+  expect(html).toContain('8</strong> commits in the past year')
+  expect(html).not.toContain('id="loading"')
+  expect(axios).toHaveBeenCalledTimes(1)
+  expect(axios.mock.calls[0][0]).toMatchObject({ method: 'post', data: { variables: { username, isFork: false } } })
+})
+it('预览参数经过 HTTP、GraphQL、模板到达中文页面', async () => {
+  const response = await fetch(
+    base +
+      '/u/tester?theme=ocean&lang=zh&heatmap=true&languages=true&pinned=true&include=portfolio&background=https%3A%2F%2Fexample.org%2Fa.jpg',
+  )
+  const html = await response.text()
+  expect(response.status).toBe(200)
+  expect(html).toContain('data-theme="ocean"')
+  expect(html).toContain('已置顶')
+  expect(html).toContain('项目主要语言')
+  expect(html).toContain('近一年贡献记录')
+  expect(html).toContain('src="https://example.org/a.jpg"')
+  expect(axios.mock.calls[0][0].data.variables).toMatchObject({ repo0: 'portfolio', heatmap: true, pinned: true })
+})
+it('配置页静态资源可离线获取，未匹配路径返回 404', async () => {
+  for (const path of [
+    '/builder',
+    '/assets/builder.css',
+    '/assets/builder.js',
+    '/assets/index.css',
+    '/assets/ridges.svg',
+  ]) {
+    const response = await fetch(base + path)
+    expect(response.status).toBe(200)
+    expect((await response.text()).length).toBeGreaterThan(100)
+  }
+  const response = await fetch(base + '/missing')
+  expect(response.status).toBe(404)
+  expect(axios).not.toHaveBeenCalled()
+})

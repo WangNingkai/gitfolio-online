@@ -1,6 +1,6 @@
 {
-  "watch": ["assets", "src", "api", ".env"],
-  "ext": "js,html,css,json",
+  "watch": ["assets", "src", "api", "scripts", ".env", "vercel.json"],
+  "ext": "js,html,hbs,css,json,env",
   "ignore": ["node_modules", "tests"],
-  "delay": "1000"
+  "delay": "300"
 }

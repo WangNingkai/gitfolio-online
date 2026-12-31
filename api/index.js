@@ -1,45 +1,51 @@
 const fetchInfo = require('../src/fetch')
 const renderInfo = require('../src/render')
-const { renderError, clampValue, parseBoolean, CONSTANTS, logger } = require('../src/utils')
+const parseOptions = require('../src/options')
+const { renderError, CONSTANTS, logger } = require('../src/utils')
 const githubUsernameRegex = require('github-username-regex')
 
 module.exports = async (req, res) => {
-  const { username, theme, includeFork, cache_seconds, repoNum } = req.query
-
-  // Validate username format early
-  if (!username || !githubUsernameRegex.test(username)) {
-    res.status(400)
-    return res.send(renderError('Invalid username format'))
+  const { username, lang } = req.query
+  res.setHeader('Content-Type', 'text/html; charset=utf-8')
+  const fail = (code, message, chinese) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.status(code)
+    return res.send(renderError(lang === 'zh' ? chinese : message, code, lang))
   }
 
-  const parsedRepoNum = clampValue(parseInt(repoNum || 30, 10) || 30, 1, 100)
+  if (typeof username !== 'string' || !githubUsernameRegex.test(username)) {
+    return fail(400, 'Invalid username format', 'GitHub 用户名格式无效')
+  }
 
+  let options
+  try {
+    options = parseOptions(req.query)
+  } catch {
+    return fail(400, 'Invalid repository list or background URL', '请检查仓库列表或背景图地址')
+  }
+
+  const { data, view, repoNum, cacheSeconds } = options
   let info
   try {
-    info = await fetchInfo(username, parsedRepoNum)
+    info = await fetchInfo(username, repoNum, data)
   } catch (err) {
-    res.status(err.message === 'Invalid username' ? 400 : 502)
-    return res.send(renderError(err.message))
+    if (err.code === 'NOT_FOUND') return fail(404, 'GitHub user not found', '找不到该 GitHub 用户')
+    if (err.message === 'Invalid username') return fail(400, 'Invalid username', 'GitHub 用户名无效')
+    logger.error('GitHub request failed', err.response?.status || err.code || 'upstream')
+    return fail(502, 'GitHub data unavailable. Please try again later.', '暂时无法获取 GitHub 数据，请稍后重试')
   }
 
-  const cacheSeconds = clampValue(
-    parseInt(cache_seconds || CONSTANTS.THIRTY_MINUTES, 10),
-    CONSTANTS.THIRTY_MINUTES,
-    CONSTANTS.ONE_DAY,
-  )
+  let html
+  try {
+    html = await renderInfo(info, { ...view, includeFork: data.includeFork, heatmap: data.heatmap })
+  } catch (err) {
+    logger.error('Render failed', err.name)
+    return fail(500, 'Unable to render this portfolio', '暂时无法生成作品集')
+  }
 
-  const staleWhileRevalidateSeconds = Math.min(cacheSeconds, CONSTANTS.THIRTY_MINUTES)
   res.setHeader(
     'Cache-Control',
-    `public, max-age=0, s-maxage=${cacheSeconds}, stale-while-revalidate=${staleWhileRevalidateSeconds}`,
+    `public, max-age=0, s-maxage=${cacheSeconds}, stale-while-revalidate=${CONSTANTS.THIRTY_MINUTES}`,
   )
-
-  try {
-    const value = await renderInfo(info, { theme: theme || 'auto', includeFork: parseBoolean(includeFork) })
-    res.send(value)
-  } catch (err) {
-    logger.error('Render failed:', err.message)
-    res.status(500)
-    res.send(renderError(err.message))
-  }
+  return res.send(html)
 }

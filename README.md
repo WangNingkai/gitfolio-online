@@ -48,268 +48,67 @@ Perfect for developers, open-source contributors, and anyone who wants a profess
 
 ---
 
-## Tech Stack
-
-- **Runtime**: Node.js 12+
-- **Template Engine**: Handlebars
-- **HTTP Client**: Axios
-- **Testing**: Jest
-- **Code Style**: Prettier + ESLint
-- **Deployment**: Vercel
-
----
-
-## Project Structure
-
-```
-gitfolio-online/
-├── api/                # Vercel serverless function
-│   └── index.js        # Main API endpoint
-├── assets/             # Static assets
-│   ├── index.html      # Base HTML template
-│   ├── index.css       # Global styles
-│   └── themes/         # Theme CSS files
-│       ├── dark.css
-│       ├── light.css
-│       ├── auto.css    # Auto-follow system theme
-│       └── dracula.css
-├── src/                # Core modules
-│   ├── fetch.js        # GitHub GraphQL API fetcher
-│   ├── render.js       # Handlebars template renderer
-│   ├── retryer.js      # Token rotation & retry logic
-│   └── utils.js        # Utility functions
-├── scripts/            # Development scripts
-│   └── server.js       # Local dev server
-├── tests/              # Test files
-│   └── render.test.js
-├── .env.example        # Environment variable template
-├── package.json        # Project configuration
-└── vercel.json         # Vercel deployment config
-```
-
----
-
 ## Quick Start
 
-Get your portfolio up and running in **30 seconds**:
+Open `/u/{username}` or `/user/{username}` with a GitHub username. The root path retains the default portfolio. The endpoint `/api?username={username}` also returns HTML.
 
-Simply change `{username}` to your GitHub username:
+Visit `/builder` on your deployment to customize a portfolio, compare desktop and mobile previews, and copy or open the resulting URL. Use `/builder?username=octocat` to prefill the username. The builder uses JavaScript. The portfolio itself works without it.
 
+```text
+/u/octocat
+/u/octocat?lang=zh&theme=ocean&pinned=true&sort=updated&repoNum=12
+/user/octocat?include=Hello-World,Spoon-Knife&languages=true&heatmap=true
 ```
-https://gitfolio-online.vercel.app/user/{username}
-# Or use the short version
-https://gitfolio-online.vercel.app/u/{username}
-```
-
-That's it! 🎉
-
----
 
 ## Features
 
-### 🎨 **Multiple Themes**
-
-Switch between light, dark, auto, and dracula themes with a single URL parameter. The `auto` theme automatically follows your system's color scheme preference.
-
-### 🔄 **Real-time Updates**
-
-Automatically fetches your latest GitHub activity (with smart caching).
-
-### ⚡ **Blazing Fast**
-
-Built with Vercel Edge Network for lightning-fast global performance.
-
-### 🛠️ **Highly Customizable**
-
-Fine-tune every aspect of your portfolio with URL parameters.
-
-### 🚀 **Zero Setup**
-
-No configuration files, no build steps, no deployment needed—just use it.
-
-### 📦 **Repository Filtering**
-
-Choose which repositories to display (include/exclude forks, limit count).
-
----
+- Node.js and Handlebars render HTML on the server. A standard cache miss uses one GitHub GraphQL request. Concurrent requests for the same data within one process share in-flight work until it settles.
+- Only public repositories owned by the user qualify. Sort by stars or latest update, optionally prioritize pinned projects, then display pinned projects first, followed by the remaining original and forked projects in separate sections.
+- Commits use GitHub's [totalCommitContributions](https://docs.github.com/en/graphql/reference/users) for the past year. The heatmap covers all types of daily contributions, with color thresholds at 1, 4, 8 and 16.
+- Stars cover the projects on the page. The language chart counts displayed projects by primary language, skipping projects without one.
+- Local styles, system fonts and SVG illustrations keep the portfolio lightweight. Bios and descriptions use plain text. Browsers load avatars and custom backgrounds directly.
 
 ## Customization
 
-### Themes
+| Parameter | Default | Options |
+| --- | --- | --- |
+| `theme` | `auto` | Follow the system or use `light`, `dark`, `dracula`, `ocean` or `forest`. Unknown values fall back to `auto` |
+| `lang` | `en` | English (`en`) or Chinese (`zh`), independent of the builder locale |
+| `repoNum` | `30` | 1–100 repositories across all sections. Zero or invalid input uses the default |
+| `sort` | `stars` | `stars` or `updated`, descending |
+| `includeFork` | `false` | Set to `true` to include forks |
+| `pinned` | `false` | Set to `true` to prioritize eligible pinned projects before applying the count limit |
+| `include` | Empty | Show only these repositories, including ones outside the top 100 |
+| `exclude` | Empty | Hide these repositories even if included or pinned |
+| `languages` | `false` | Set to `true` to show the language breakdown |
+| `heatmap` | `false` | Set to `true` to fetch and display the contribution calendar |
+| `background` | Local illustration | URL-encoded, public HTTPS image URL up to 1024 characters, without credentials or private parameters |
+| `cache_seconds` | Environment or `1800` | CDN cache duration in seconds, clamped to 1800–86400 |
 
-Switch between built-in themes:
-
-```
-https://gitfolio-online.vercel.app/u/{username}?theme=dark
-https://gitfolio-online.vercel.app/u/{username}?theme=light
-https://gitfolio-online.vercel.app/u/{username}?theme=auto     # Follows system preference
-https://gitfolio-online.vercel.app/u/{username}?theme=dracula  # Dracula color scheme
-```
-
-### Include/Exclude Forks
-
-Control whether to display forked repositories:
-
-```
-https://gitfolio-online.vercel.app/u/{username}?includeFork=true
-https://gitfolio-online.vercel.app/u/{username}?includeFork=false
-```
-
-### All Parameters
-
-| Parameter       | Type    | Description                       | Default | Example                      |
-| --------------- | ------- | --------------------------------- | ------- | ---------------------------- |
-| `username`      | string  | Your GitHub username              | -       | `wangningkai`                |
-| `theme`         | string  | Built-in theme name               | `dark`  | `dark`, `light`, `auto`, `dracula` |
-| `includeFork`   | boolean | Display forked repositories       | `false` | `true`, `false`              |
-| `repoNum`       | number  | Number of repositories to display | `30`    | `10`, `20`, `50`             |
-| `cache_seconds` | number  | Cache duration in seconds         | `1800`  | `600`, `3600`                |
-
-### Example Combinations
-
-Combine multiple parameters:
-
-```
-https://gitfolio-online.vercel.app/u/wangningkai?theme=light&includeFork=true&repoNum=50
-```
-
----
-
-## Live Demo
-
-Check out these live examples:
-
-- **[wangningkai](https://gitfolio-online.vercel.app/u/wangningkai)** - Full portfolio with forks
-- **[torvalds](https://gitfolio-online.vercel.app/u/torvalds)** - Linux creator's profile
-- **[gaearon](https://gitfolio-online.vercel.app/u/gaearon)** - React core team member
-
----
+Each list accepts up to 20 comma-separated, case-insensitive repository names without an owner prefix. Forks still require `includeFork=true`. Unavailable or renamed repositories are skipped. Exclusions can require an extra page of results.
 
 ## Local Development
 
-Want to run Gitfolio locally? Follow these steps:
-
-### Prerequisites
-
-- Node.js 12+
-- GitHub Personal Access Token (required for GitHub GraphQL API)
-
-### Installation
+Use Node.js 22.x from 22.18 or Node.js 24.x and npm. Keep any existing `.env` file.
 
 ```bash
-# Clone the repository
-git clone https://github.com/wangningkai/gitfolio-online.git
-cd gitfolio-online
-
-# Install dependencies
-pnpm install
-# or
-npm install
+npm ci
+cp -n .env.example .env
+npm start
 ```
 
-### Configuration
+Set `PAT_1` in `.env` to a [GitHub Personal Access Token](https://github.com/settings/tokens) with public read access. Optionally set consecutive tokens up to `PAT_8` for GraphQL rate limits or invalid credentials. Keep tokens out of URLs and source control.
 
-Create a `.env` file based on `.env.example`:
-
-```env
-# GitHub Personal Access Token (required for GitHub GraphQL API)
-# Create one at https://github.com/settings/tokens
-# Scopes needed: none (for public repos) or 'repo' (for private repos)
-PAT_1=your_github_token_here
-
-# Optional: Additional tokens for rate limit rotation (supports PAT_1 ~ PAT_8)
-# When rate limit is hit, the system automatically rotates to the next token
-# PAT_2=your_second_token_here
-# PAT_3=your_third_token_here
-
-# Custom cache duration in seconds (optional, range: 30min~24h)
-CACHE_SECONDS=1800
-```
-
-### Running Locally
-
-```bash
-# Start the development server with hot reload
-pnpm dev
-# or
-npm run dev
-
-# Or start with specific port
-PORT=3000 npm run dev
-```
-
-Visit `http://localhost:3000/u/{username}` to see your portfolio.
-
-### Running Tests
-
-```bash
-# Run all tests
-pnpm test
-# or
-npm test
-
-# Run tests with watch mode
-pnpm test -- --watch
-```
-
----
+- `npm start` serves the [builder](http://127.0.0.1:4000/builder) and [portfolios](http://127.0.0.1:4000/u/octocat). Set `SERVER_PORT` or `PORT` to change the port.
+- `npm run dev` runs the watcher and [BrowserSync](http://localhost:3000/builder). Use `npm run dev:server` for the watcher alone.
+- `npm run lint` and `npm test -- --runInBand` run ESLint and Jest. Tests use mock data and require no GitHub token.
+- See `src/templates/` for page templates, `assets/index.css` for layout, `assets/themes/` for theme variables and `assets/builder.*` for the builder.
 
 ## Deployment
 
-### Deploy to Vercel (Recommended)
+Import the repository into Vercel, select a supported Node.js version and set `PAT_1`. Keep the rewrites, template inclusion rules and same-origin preview settings in `vercel.json`. Check `/builder`, `/u/octocat` and `/user/octocat?lang=zh` after deployment.
 
-Click the button below to deploy to your own Vercel instance:
-
-[![Deploy to Vercel](https://vercel.com/button)](https://vercel.com/import/project?template=https://github.com/wangningkai/gitfolio-online)
-
-**Why deploy your own instance?**
-
-- **Avoid rate limits**: GitHub API has a 5,000 requests/hour limit
-- **Custom configuration**: Full control over caching and themes
-- **Privacy**: Your own instance with your own analytics
-- **Branding**: Add your own domain and customization
-
-### Deploy to Other Platforms
-
-Gitfolio works on any Node.js hosting platform:
-
-- **Netlify**: Connect your Git repository
-- **Heroku**: Use Heroku Buildpack for Node.js
-- **Railway**: One-click deploy from GitHub
-- **Render**: Deploy as a Node.js service
-- **Self-hosted**: Run on any VPS or server
-
----
-
-## FAQ
-
-### Why do I need my own instance?
-
-The GitHub API has rate limits (5,000 requests/hour). If many users share the same instance, you might encounter rate limit errors during peak hours. Deploying your own instance ensures consistent performance.
-
-### Can I use my own custom theme?
-
-Currently, Gitfolio supports built-in light/dark/auto/dracula themes. Custom theme support is planned for future releases.
-
-### How does the auto theme work?
-
-The `auto` theme detects your system's color scheme preference (light or dark) and automatically applies the matching theme. This works on all modern browsers that support `prefers-color-scheme` media query.
-
-### How do I update my portfolio?
-
-Gitfolio automatically fetches your latest GitHub data. Changes may take up to 30 minutes to appear (configurable with `cache_seconds` parameter).
-
-### Is there a limit on repositories?
-
-Yes, by default Gitfolio displays up to 30 repositories. You can adjust this with the `repoNum` parameter (max 100 to ensure performance).
-
-### Can I hide specific repositories?
-
-Currently, you can only show/hide all forks. Selective repository hiding is planned for future releases.
-
-### How does token rotation work?
-
-If you provide multiple tokens (PAT_1 through PAT_8), Gitfolio will automatically rotate to the next token when one hits the GitHub API rate limit, ensuring uninterrupted service.
+Successful pages use the query parameter, then `CACHE_SECONDS`, then 1800 seconds. Invalid values fall back and out-of-range integers are clamped. Stale content may be served for up to another 1800 seconds during revalidation. Errors use `no-store`. The local server does not simulate CDN caching.
 
 ---
 

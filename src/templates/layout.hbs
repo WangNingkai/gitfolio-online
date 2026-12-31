@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="{{lang}}" data-theme="{{theme}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}">
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="{{title}}">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:image" content="{{avatar}}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{title}}">
+    <meta name="twitter:description" content="{{description}}">
+    <meta name="twitter:image" content="{{avatar}}">
+    {{#if avatar}}<link rel="icon" href="{{avatar}}">{{/if}}
+    <link rel="stylesheet" href="/assets/index.css">
+    <style>{{{themeCss}}}</style>
+  </head>
+  <body>
+    {{> profile}}
+    <main id="display" data-portfolio>
+      {{> activity}}
+      {{#each groups}}
+        <section id="{{id}}">
+          <h2>{{title}} <small>{{projects.length}}</small></h2>
+          <div class="projects" id="{{id}}_section">
+            {{#each projects}}{{> repository}}{{/each}}
+          </div>
+        </section>
+      {{else}}
+        <p class="empty">{{t.empty}}</p>
+      {{/each}}
+      <footer>
+        <a href="https://github.com/wangningkai/gitfolio-online" target="_blank" rel="noopener noreferrer">Gitfolio</a>
+        <a href="/builder?username={{user.login}}" target="_top">{{t.builder}} ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

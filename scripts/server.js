@@ -1,49 +1,62 @@
-require('dotenv').config()
-const http = require('http')
-const url = require('url')
+const http = require('node:http')
+const path = require('node:path')
+const fs = require('node:fs/promises')
 const handler = require('../api/index')
+const { headers } = require('../vercel.json')
 
-const PORT = process.env.SERVER_PORT || process.env.PORT || 4000
-
-// Check for GitHub Token
-if (!process.env.PAT_1) {
-  console.error('\x1b[31m%s\x1b[0m', '❌ FATAL: PAT_1 is not set in your environment variables.')
-  console.error('\x1b[31m%s\x1b[0m', '   Please create a .env file based on .env.example and set your GitHub Token.')
-  process.exit(1)
-} else {
-  console.log('\x1b[32m%s\x1b[0m', '✓ GitHub Token (PAT_1) loaded successfully.\n')
+const staticFiles = {
+  '/builder': ['builder.html', 'text/html'],
+  '/assets/builder.html': ['builder.html', 'text/html'],
+  '/assets/builder.css': ['builder.css', 'text/css'],
+  '/assets/builder.js': ['builder.js', 'text/javascript'],
+  '/assets/index.css': ['index.css', 'text/css'],
+  '/assets/ridges.svg': ['ridges.svg', 'image/svg+xml'],
 }
 
-const server = http.createServer((req, res) => {
-  const parsedUrl = url.parse(req.url, true)
-  req.query = parsedUrl.query
+function createServer() {
+  return http.createServer(async (req, res) => {
+    try {
+      const { pathname, searchParams } = new URL(req.url, 'http://localhost')
+      for (const { key, value } of headers[0].headers) res.setHeader(key, value)
+      if (Object.hasOwn(staticFiles, pathname)) {
+        const [file, mime] = staticFiles[pathname]
+        const body = await fs.readFile(path.join(__dirname, '..', 'assets', file))
+        res.setHeader('Content-Type', mime + '; charset=utf-8')
+        res.end(body)
+        return
+      }
 
-  // Mock Express-like response methods
-  res.status = (code) => {
-    res.statusCode = code
-    return res
-  }
-
-  res.send = (body) => {
-    if (typeof body === 'object') {
-      res.setHeader('Content-Type', 'application/json')
-      res.end(JSON.stringify(body))
-    } else {
-      res.end(body)
+      const match = pathname.match(/^\/(?:u|user)\/([^/]+)\/?$/)
+      req.query = Object.fromEntries(searchParams)
+      if (match) req.query.username = match[1]
+      else if (pathname === '/') req.query.username = 'wangningkai'
+      else if (!['/api', '/api/index', '/api/index.js'].includes(pathname)) {
+        res.writeHead(404).end('Not Found')
+        return
+      }
+      res.status = (code) => {
+        res.statusCode = code
+        return res
+      }
+      res.send = (body) => res.end(body)
+      await handler(req, res)
+    } catch (error) {
+      console.error('Local server error', error.name)
+      if (!res.headersSent) res.writeHead(500, { 'Cache-Control': 'no-store' })
+      res.end('Internal Server Error')
     }
-  }
+  })
+}
 
-  // Handle request
-  try {
-    handler(req, res)
-  } catch (error) {
-    console.error(error)
-    res.statusCode = 500
-    res.end('Internal Server Error')
+if (require.main === module) {
+  if (require('node:fs').existsSync('.env')) process.loadEnvFile('.env')
+  const port = process.env.SERVER_PORT || process.env.PORT || 4000
+  if (!process.env.PAT_1) {
+    console.warn('未配置 PAT_1，可访问配置页，作品集需要 GitHub 数据。')
   }
-})
+  createServer().listen(port, '127.0.0.1', () => {
+    console.log(`Gitfolio http://127.0.0.1:${port}/builder`)
+  })
+}
 
-server.listen(PORT, () => {
-  console.log(`> Server running at http://localhost:${PORT}`)
-  console.log(`> Example: http://localhost:${PORT}/api?username=wangningkai`)
-})
+module.exports = createServer
