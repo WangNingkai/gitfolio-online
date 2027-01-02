@@ -1,25 +1,31 @@
 /** @jest-environment node */
-const axios = require('axios')
 const { JSDOM } = require('jsdom')
 const createServer = require('../scripts/server')
-jest.mock('axios')
 
 const original = process.env.PAT_1
+const originalFetch = global.fetch
+const graphqlMock = jest.fn()
 const server = createServer()
 let base
 beforeAll(async () => {
   process.env.PAT_1 = 'mock-token'
+  global.fetch = (url, init) => {
+    if (url === 'https://api.github.com/graphql') return graphqlMock(url, init)
+    return originalFetch(url, init)
+  }
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   base = 'http://127.0.0.1:' + server.address().port
 })
 afterAll(async () => {
+  global.fetch = originalFetch
   if (original === undefined) delete process.env.PAT_1
   else process.env.PAT_1 = original
   await new Promise((resolve) => server.close(resolve))
 })
 beforeEach(() => {
-  axios.mockReset()
-  axios.mockImplementation(async ({ data: { variables } }) => {
+  graphqlMock.mockReset()
+  graphqlMock.mockImplementation(async (_url, init) => {
+    const { variables } = JSON.parse(init.body)
     const repo = {
       name: 'portfolio',
       url: 'https://example.com/project',
@@ -29,8 +35,8 @@ beforeEach(() => {
       visibility: 'PUBLIC',
       primaryLanguage: { name: 'CSS', color: '#123456' },
     }
-    return {
-      data: {
+    return new Response(
+      JSON.stringify({
         data: {
           user: {
             login: variables.username,
@@ -44,8 +50,9 @@ beforeEach(() => {
             pinnedItems: { nodes: [repo] },
           },
         },
-      },
-    }
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    )
   })
 })
 it.each([
@@ -63,8 +70,11 @@ it.each([
   expect(html).toContain('@' + username)
   expect(html).toContain('8</strong> commits in the past year')
   expect(html).not.toContain('id="loading"')
-  expect(axios).toHaveBeenCalledTimes(1)
-  expect(axios.mock.calls[0][0]).toMatchObject({ method: 'post', data: { variables: { username, isFork: false } } })
+  expect(graphqlMock).toHaveBeenCalledTimes(1)
+  expect(graphqlMock.mock.calls[0][1].method).toBe('POST')
+  expect(JSON.parse(graphqlMock.mock.calls[0][1].body)).toMatchObject({
+    variables: { username, isFork: false },
+  })
 })
 it('预览参数经过 HTTP、GraphQL、模板到达中文页面', async () => {
   const response = await fetch(
@@ -78,7 +88,11 @@ it('预览参数经过 HTTP、GraphQL、模板到达中文页面', async () => {
   expect(html).toContain('项目主要语言')
   expect(html).toContain('近一年贡献记录')
   expect(html).toContain('src="https://example.org/a.jpg"')
-  expect(axios.mock.calls[0][0].data.variables).toMatchObject({ repo0: 'portfolio', heatmap: true, pinned: true })
+  expect(JSON.parse(graphqlMock.mock.calls[0][1].body).variables).toMatchObject({
+    repo0: 'portfolio',
+    heatmap: true,
+    pinned: true,
+  })
 
   const customize = JSDOM.fragment(html).querySelector('a.customize')
   expect(customize.getAttribute('target')).toBe('_top')
@@ -97,7 +111,7 @@ it('预览参数经过 HTTP、GraphQL、模板到达中文页面', async () => {
   })
   expect((await fetch(builderUrl)).status).toBe(200)
 })
-it('配置页静态资源可离线获取，未匹配路径返回 404', async () => {
+it('配置页静态资源可离线获取，未匹配路径返回 404，非 GET 返回 405', async () => {
   for (const path of [
     '/builder',
     '/assets/builder.css',
@@ -110,7 +124,10 @@ it('配置页静态资源可离线获取，未匹配路径返回 404', async () 
     expect(response.status).toBe(200)
     expect((await response.text()).length).toBeGreaterThan(100)
   }
-  const response = await fetch(base + '/missing')
-  expect(response.status).toBe(404)
-  expect(axios).not.toHaveBeenCalled()
+  const missing = await fetch(base + '/missing')
+  expect(missing.status).toBe(404)
+  const postRes = await fetch(base + '/u/sample', { method: 'POST' })
+  expect(postRes.status).toBe(405)
+  expect(postRes.headers.get('allow')).toBe('GET, HEAD')
+  expect(graphqlMock).not.toHaveBeenCalled()
 })

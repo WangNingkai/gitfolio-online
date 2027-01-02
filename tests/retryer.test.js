@@ -13,6 +13,7 @@ describe('retryer', () => {
 
   beforeEach(() => {
     jest.resetModules()
+    retryer.resetCooldowns()
     process.env = { ...originalEnv }
   })
 
@@ -127,5 +128,63 @@ describe('retryer', () => {
 
     await expect(retryer(fetcher, { username: 'test' })).rejects.toThrow('Server error')
     expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  it('限流后应跳过冷却中的 PAT，直接尝试下一个令牌', async () => {
+    process.env.PAT_1 = 'test-token-1'
+    process.env.PAT_2 = 'test-token-2'
+
+    const fetcher = jest
+      .fn()
+      .mockResolvedValueOnce({
+        headers: { 'retry-after': '120' },
+        data: { data: null, errors: [{ type: 'RATE_LIMITED' }] },
+      })
+      .mockResolvedValue({
+        data: { data: { user: { login: 'ok' } }, errors: null },
+      })
+
+    await retryer(fetcher, {})
+    await retryer(fetcher, {})
+
+    expect(fetcher).toHaveBeenCalledTimes(3)
+    expect(fetcher).toHaveBeenNthCalledWith(1, {}, 'test-token-1', 0)
+    expect(fetcher).toHaveBeenNthCalledWith(2, {}, 'test-token-2', 1)
+    expect(fetcher).toHaveBeenNthCalledWith(3, {}, 'test-token-2', 1)
+  })
+
+  it('HTTP 429 和限流 403 应触发令牌轮换，普通 403 不轮换', async () => {
+    process.env.PAT_1 = 'test-token-1'
+    process.env.PAT_2 = 'test-token-2'
+    process.env.PAT_3 = 'test-token-3'
+
+    const err429 = Object.assign(new Error('Too Many Requests'), {
+      response: { status: 429, headers: { 'retry-after': '60' }, data: {} },
+    })
+    const err403Rate = Object.assign(new Error('API rate limit exceeded'), {
+      response: {
+        status: 403,
+        headers: { 'x-ratelimit-remaining': '0' },
+        data: { message: 'API rate limit exceeded' },
+      },
+    })
+
+    const fetcher = jest
+      .fn()
+      .mockRejectedValueOnce(err429)
+      .mockRejectedValueOnce(err403Rate)
+      .mockResolvedValueOnce({ data: { data: { user: { login: 'ok' } } } })
+
+    await retryer(fetcher, {})
+    expect(fetcher).toHaveBeenCalledTimes(3)
+    expect(fetcher).toHaveBeenNthCalledWith(3, {}, 'test-token-3', 2)
+
+    retryer.resetCooldowns()
+    const err403Plain = Object.assign(new Error('Forbidden'), {
+      response: { status: 403, headers: {}, data: { message: 'Resource not accessible' } },
+    })
+    const plainFetcher = jest.fn().mockRejectedValue(err403Plain)
+    await expect(retryer(plainFetcher, {})).rejects.toThrow('Forbidden')
+    expect(plainFetcher).toHaveBeenCalledTimes(1)
   })
 })

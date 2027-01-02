@@ -24,6 +24,12 @@
             </svg>
             <span data-i18n="open">打开作品集</span>
           </a>
+          <button type="button" class="action action-open" id="copy-markdown" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16v10H4zM7 14V10l2.5 2.5L12 10v4m4-4v4m-1.5-1.5L16 14l1.5-1.5" />
+            </svg>
+            <span data-i18n="copyMarkdown">复制 Markdown</span>
+          </button>
           <button type="button" class="action action-copy" id="copy-link" disabled>
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="8" y="8" width="11" height="11" rx="2" />
@@ -38,7 +44,10 @@
       <section class="settings" aria-labelledby="settings-title">
         <div class="settings-header">
           <h1 id="settings-title" data-i18n="heading">自定义作品集</h1>
-          <a class="jump-link" href="#preview" data-i18n="jumpToPreview">查看预览</a>
+          <div class="settings-tools">
+            <button type="button" class="reset-link" id="reset-form" data-i18n="reset">重置</button>
+            <a class="jump-link" href="#preview" data-i18n="jumpToPreview">查看预览</a>
+          </div>
         </div>
         <form id="builder-form" novalidate autocomplete="off">
           <div class="form-section">
@@ -95,12 +104,21 @@
                 </label>
               </div>
             </fieldset>
-            <div class="field language-field">
-              <label for="lang" data-i18n="portfolioLanguage">作品集语言</label>
-              <select id="lang" name="lang">
-                <option value="en" data-i18n="english">英文</option>
-                <option value="zh" data-i18n="chinese">中文</option>
-              </select>
+            <div class="field-grid">
+              <div class="field">
+                <label for="lang" data-i18n="portfolioLanguage">作品集语言</label>
+                <select id="lang" name="lang">
+                  <option value="en" data-i18n="english">英文</option>
+                  <option value="zh" data-i18n="chinese">中文</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="layout" data-i18n="layout">默认布局</label>
+                <select id="layout" name="layout">
+                  <option value="list" data-i18n="layoutList">列表</option>
+                  <option value="grid" data-i18n="layoutGrid">网格</option>
+                </select>
+              </div>
             </div>
           </div>
           <div

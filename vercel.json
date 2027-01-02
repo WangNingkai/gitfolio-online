@@ -35,7 +35,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
         }
       ]
     }
@@ -43,7 +43,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/api/index?username=wangningkai"
+      "destination": "/api/index?default=1"
     },
     {
       "source": "/u/:username",

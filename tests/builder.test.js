@@ -292,4 +292,25 @@ describe('作品集配置工作台', () => {
     expect(link.selectionEnd).toBe(link.value.length)
     expect(element('preview-notice').textContent).toContain('请手动复制')
   })
+
+  it('支持默认布局参数、重置表单、复制 Markdown 及语言联动', async () => {
+    start('?username=octocat&lang=en&layout=grid&theme=ocean')
+
+    expect(document.documentElement.lang).toBe('en')
+    expect(element('layout').value).toBe('grid')
+    expect(new URL(element('generated-link').value).searchParams.get('layout')).toBe('grid')
+
+    const writeText = jest.fn(() => dom.window.Promise.resolve())
+    Object.defineProperty(dom.window.navigator, 'clipboard', { value: { writeText } })
+    element('copy-markdown').click()
+    await Promise.resolve()
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('[![Gitfolio]'))
+    expect(element('preview-notice').textContent).toBe('Markdown badge copied.')
+
+    element('reset-form').click()
+    expect(element('username').value).toBe('octocat')
+    expect(element('layout').value).toBe('list')
+    expect(document.querySelector('[name="theme"]:checked').value).toBe('auto')
+    expect(element('generated-link').value).toBe(origin + '/u/octocat')
+  })
 })

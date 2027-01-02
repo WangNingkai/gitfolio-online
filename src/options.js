@@ -45,6 +45,7 @@ function parseOptions(query) {
     view: {
       theme: query.theme || 'auto',
       lang: query.lang === 'zh' ? 'zh' : 'en',
+      layout: query.layout === 'grid' ? 'grid' : 'list',
       languages: query.languages === 'true',
       background,
     },

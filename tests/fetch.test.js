@@ -250,4 +250,23 @@ describe('fetchInfo', () => {
     await expect(fetchInfo('TestUser')).resolves.toMatchObject({ login: 'TestUser' })
     expect(request).toHaveBeenCalledTimes(2)
   })
+
+  it('追加分页达到上限后优雅停止，返回已收集的仓库', async () => {
+    request.mockResolvedValueOnce(profileResponse({ repositories: page([repo('Drop', 100)], 'c1') }))
+    for (let i = 1; i <= 6; i++) {
+      request.mockResolvedValueOnce(response({ repositories: page([repo(`Keep${i}`, 10 - i)], `c${i + 1}`) }))
+    }
+
+    const user = await fetchInfo('TestUser', 10, { exclude: ['drop'] })
+
+    // 首次请求 + 最多 5 次追加分页 = 6 次
+    expect(request).toHaveBeenCalledTimes(6)
+    expect(getRepos(user)).toEqual([
+      ['Keep1', false],
+      ['Keep2', false],
+      ['Keep3', false],
+      ['Keep4', false],
+      ['Keep5', false],
+    ])
+  })
 })

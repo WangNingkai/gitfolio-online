@@ -18,6 +18,9 @@
       {{#if website}}
         <a class="website" href="{{website}}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2"/></svg>{{websiteLabel}}</a>
       {{/if}}
+      {{#each socials}}
+        <a class="social-link" href="{{url}}" target="_blank" rel="noopener noreferrer">{{label}} ↗</a>
+      {{/each}}
       {{#if user.isHireable}}<span class="available">{{t.available}}</span>{{/if}}
       <div class="social">
         <span><strong>{{followers}}</strong> {{t.followers}}</span>

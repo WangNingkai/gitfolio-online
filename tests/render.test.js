@@ -77,7 +77,7 @@ describe('作品集模板', () => {
       ['grid', false, '网格'],
     ])
     expect(doc.querySelector('#work h2 small').textContent).toBe('1')
-    expect(doc.querySelector('.project').href).toBe(project.url)
+    expect(doc.querySelector('.project .project-link').href).toBe(project.url)
   })
   it('中文、隐藏或显示派生仓库、语言图及贡献热力图', () => {
     const data = {
@@ -122,5 +122,37 @@ describe('作品集模板', () => {
     expect(doc.querySelector('.project p').textContent).toBe(text)
     expect(doc.querySelector('.project strong,.bio strong')).toBeNull()
     expect(doc.querySelector('.language i').getAttribute('style')).toContain('#8b8b8b')
+  })
+  it('支持默认网格布局、社交账号、演示链接与按更新排序日期', () => {
+    const doc = page(
+      {
+        ...user,
+        socialAccounts: {
+          nodes: [
+            { provider: 'TWITTER', displayName: '@tester', url: 'https://x.com/tester' },
+            { provider: 'GENERIC', displayName: 'Dup', url: 'https://example.org/' },
+            { provider: 'GENERIC', displayName: 'Bad', url: 'javascript:alert(1)' },
+          ],
+        },
+        repositories: {
+          nodes: [
+            {
+              ...project,
+              homepageUrl: 'https://demo.example.org',
+              updatedAt: '2026-04-02T12:00:00Z',
+            },
+          ],
+        },
+      },
+      { layout: 'grid', sort: 'updated', lang: 'zh' },
+    )
+    expect(doc.querySelector('.view-picker input[value="grid"]').checked).toBe(true)
+    expect(doc.querySelector('.view-picker input[value="list"]').checked).toBe(false)
+    const socials = [...doc.querySelectorAll('.social-link')]
+    expect(socials).toHaveLength(1)
+    expect(socials[0].href).toBe('https://x.com/tester')
+    expect(socials[0].textContent).toContain('@tester')
+    expect(doc.querySelector('.project .demo').href).toBe('https://demo.example.org/')
+    expect(doc.querySelector('.project .updated').textContent).toBe('2026-04-02')
   })
 })

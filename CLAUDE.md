@@ -18,7 +18,7 @@ npm test
 npm test -- tests/render.test.js
 
 # Lint code
-npx eslint src/ api/
+npm run lint
 ```
 
 ## Architecture
@@ -28,22 +28,25 @@ Gitfolio Online is a Vercel serverless function that generates GitHub portfolio 
 ### Data Flow
 
 ```
-Request → api/index.js → src/fetch.js → GitHub GraphQL API
-                              ↓
-                         src/retryer.js (token rotation)
-                              ↓
-                         src/render.js → HTML output
+Request → api/index.js → src/options.js → src/fetch.js → GitHub GraphQL API
+                                                ↓
+                                           src/retryer.js (token rotation & cooldown)
+                                                ↓
+                                           src/render.js → HTML output
 ```
 
 ### Core Modules
 
 | File | Purpose |
 |------|---------|
-| `api/index.js` | Vercel entry point, handles HTTP requests |
+| `api/index.js` | Vercel entry point, handles HTTP requests & builder URL |
+| `src/options.js` | Query parameter parsing and validation |
 | `src/fetch.js` | GitHub GraphQL API queries, fetches user + repo data |
-| `src/retryer.js` | Token rotation logic (PAT_1~PAT_8), handles rate limits |
+| `src/retryer.js` | Token rotation & cooldown logic (PAT_1~PAT_8), handles rate limits |
 | `src/render.js` | Handlebars template rendering, generates final HTML |
-| `src/utils.js` | Shared utilities (request, logger, formatters) |
+| `src/themes.js` | Loads theme CSS files from `assets/themes/` (single source of truth) |
+| `src/utils.js` | Shared utilities (native `fetch` request, logger, formatters) |
+| `assets/builder.*` | Interactive portfolio builder page with live preview |
 
 ### Theming
 

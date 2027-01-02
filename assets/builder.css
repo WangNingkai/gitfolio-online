@@ -179,6 +179,20 @@ h2,
   font-weight: 620;
   letter-spacing: -0.01em;
 }
+.settings-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.reset-link {
+  font-size: 13px;
+  color: var(--muted);
+}
+.reset-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .jump-link {
   display: none;
   color: var(--accent);

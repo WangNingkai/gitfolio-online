@@ -2,15 +2,15 @@ const fetchInfo = require('../src/fetch')
 const renderInfo = require('../src/render')
 const parseOptions = require('../src/options')
 const { renderError, CONSTANTS, logger } = require('../src/utils')
+const { editableThemes } = require('../src/themes')
 const githubUsernameRegex = require('github-username-regex')
-
-const editableThemes = new Set(['light', 'dark', 'dracula', 'ocean', 'forest'])
 
 function buildBuilderUrl(username, query, { data, view, repoNum, cacheSeconds, hasCustomCache }) {
   const params = new URLSearchParams({ username })
   const values = {
     theme: editableThemes.has(view.theme) && view.theme,
     lang: view.lang === 'zh' && view.lang,
+    layout: view.layout === 'grid' && view.layout,
     repoNum: repoNum !== 30 && repoNum,
     sort: data.sort === 'updated' && data.sort,
     includeFork: data.includeFork,
@@ -30,12 +30,20 @@ function buildBuilderUrl(username, query, { data, view, repoNum, cacheSeconds, h
 }
 
 module.exports = async (req, res) => {
-  const { username, lang } = req.query
+  const { lang } = req.query
+  const username =
+    req.query.username || (req.query.default === '1' ? process.env.DEFAULT_USERNAME || 'wangningkai' : undefined)
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   const fail = (code, message, chinese) => {
     res.setHeader('Cache-Control', 'no-store')
     res.status(code)
     return res.send(renderError(lang === 'zh' ? chinese : message, code, lang))
+  }
+
+  const method = (req.method || 'GET').toUpperCase()
+  if (method !== 'GET' && method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD')
+    return fail(405, 'Method not allowed', '不支持的请求方法')
   }
 
   if (typeof username !== 'string' || !githubUsernameRegex.test(username)) {
@@ -64,6 +72,7 @@ module.exports = async (req, res) => {
   try {
     html = await renderInfo(info, {
       ...view,
+      sort: data.sort,
       includeFork: data.includeFork,
       heatmap: data.heatmap,
       builderUrl: buildBuilderUrl(username, req.query, options),

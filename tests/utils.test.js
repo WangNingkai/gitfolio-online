@@ -1,8 +1,11 @@
-const { renderError, kFormatter, clampValue, sanitizeUrl, CONSTANTS } = require('../src/utils')
+const { renderError, kFormatter, clampValue, sanitizeUrl, request, CONSTANTS } = require('../src/utils')
 
 describe('utils', () => {
-  it('错误页转义文本', () => {
-    expect(renderError('<sample>')).toContain('&lt;sample&gt;')
+  it('错误页转义文本并包含配置页引导链接', () => {
+    const html = renderError('<sample>', 404, 'zh')
+    expect(html).toContain('&lt;sample&gt;')
+    expect(html).toContain('href="/builder"')
+    expect(html).toContain('前往作品集配置')
   })
   describe('kFormatter', () => {
     it('should format numbers over 1000 with k suffix', () => {
@@ -67,6 +70,60 @@ describe('utils', () => {
     it('should have correct time constants', () => {
       expect(CONSTANTS.THIRTY_MINUTES).toBe(1800)
       expect(CONSTANTS.ONE_DAY).toBe(86400)
+    })
+  })
+
+  describe('request', () => {
+    const originalFetch = global.fetch
+
+    afterEach(() => {
+      global.fetch = originalFetch
+    })
+
+    it('成功时返回 status、headers 与解析后的 JSON 数据', async () => {
+      const headers = new Headers({ 'x-ratelimit-remaining': '4999' })
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers,
+        json: async () => ({ data: { user: { login: 'octocat' } } }),
+      })
+
+      const res = await request({ query: '{ viewer { login } }' }, { Authorization: 'bearer tok' })
+      expect(res).toEqual({
+        status: 200,
+        headers,
+        data: { data: { user: { login: 'octocat' } } },
+      })
+      expect(global.fetch).toHaveBeenCalledWith(
+        'https://api.github.com/graphql',
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            'Content-Type': 'application/json',
+            Authorization: 'bearer tok',
+          }),
+        }),
+      )
+    })
+
+    it('非 2xx 响应抛出包含 response 详情的错误', async () => {
+      const headers = new Headers({ 'x-ratelimit-remaining': '0' })
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 403,
+        headers,
+        json: async () => ({ message: 'API rate limit exceeded' }),
+      })
+
+      await expect(request({ query: '{}' })).rejects.toMatchObject({
+        message: 'API rate limit exceeded',
+        response: {
+          status: 403,
+          headers,
+          data: { message: 'API rate limit exceeded' },
+        },
+      })
     })
   })
 })

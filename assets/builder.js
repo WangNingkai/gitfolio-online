@@ -13,6 +13,10 @@
       ocean: '海洋',
       forest: '森林',
       portfolioLanguage: '作品集语言',
+      layout: '默认布局',
+      layoutList: '列表',
+      layoutGrid: '网格',
+      reset: '重置',
       english: '英文',
       chinese: '中文',
       projects: '项目和统计',
@@ -36,6 +40,7 @@
       preview: '实时预览',
       open: '打开作品集',
       copy: '复制链接',
+      copyMarkdown: '复制 Markdown',
       linkLabel: '作品集链接',
       viewport: '预览尺寸',
       desktop: '桌面预览',
@@ -53,6 +58,7 @@
       invalidBackground: '请输入不含用户名、密码且不超过 1024 个字符的 HTTPS 地址。',
       invalidCache: '请输入 1800 至 86400 之间的整数，或留空。',
       copied: '链接已复制。',
+      markdownCopied: 'Markdown 徽章代码已复制。',
       copyFallback: '链接已选中，请手动复制。',
     },
     en: {
@@ -68,6 +74,10 @@
       ocean: 'Ocean',
       forest: 'Forest',
       portfolioLanguage: 'Portfolio language',
+      layout: 'Default layout',
+      layoutList: 'List',
+      layoutGrid: 'Grid',
+      reset: 'Reset',
       english: 'English',
       chinese: 'Chinese',
       projects: 'Projects and stats',
@@ -91,6 +101,7 @@
       preview: 'Live preview',
       open: 'Open portfolio',
       copy: 'Copy link',
+      copyMarkdown: 'Copy Markdown',
       linkLabel: 'Portfolio link',
       viewport: 'Preview viewport',
       desktop: 'Desktop preview',
@@ -108,11 +119,12 @@
       invalidBackground: 'Enter an HTTPS URL up to 1024 characters with no username or password.',
       invalidCache: 'Enter a whole number from 1800 to 86400, or leave this field blank.',
       copied: 'Link copied.',
+      markdownCopied: 'Markdown badge copied.',
       copyFallback: 'The link is selected and ready to copy manually.',
     },
   }
 
-  const defaults = { theme: 'auto', lang: 'en', repoNum: '30', sort: 'stars' }
+  const defaults = { theme: 'auto', lang: 'en', layout: 'list', repoNum: '30', sort: 'stars' }
   const toggles = ['includeFork', 'pinned', 'heatmap', 'languages']
   const validUsername = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i
   const validRepoName = /^(?!\.{1,2}$)[a-z\d_.-]{1,100}$/i
@@ -127,6 +139,8 @@
   const link = query('#generated-link')
   const openButton = query('#open-link')
   const copyButton = query('#copy-link')
+  const copyMarkdownButton = query('#copy-markdown')
+  const resetButton = query('#reset-form')
   const retryButton = query('#retry-preview')
   const notice = query('#preview-notice')
   const status = query('#preview-status')
@@ -226,7 +240,8 @@
     retryButton.hidden = state !== 'error'
     notice.hidden = !noticeKey
     notice.textContent = noticeKey ? copy[noticeKey] : ''
-    notice.dataset.type = noticeKey === 'copied' || noticeKey === 'copyFallback' ? 'success' : 'error'
+    notice.dataset.type =
+      noticeKey === 'copied' || noticeKey === 'markdownCopied' || noticeKey === 'copyFallback' ? 'success' : 'error'
   }
 
   function updateLink() {
@@ -234,6 +249,7 @@
     link.value = currentUrl
     link.placeholder = valid ? '' : '—'
     copyButton.disabled = !valid
+    if (copyMarkdownButton) copyMarkdownButton.disabled = !valid
     if (valid) {
       openButton.href = currentUrl
       openButton.removeAttribute('aria-disabled')
@@ -340,15 +356,23 @@
   if (window.ResizeObserver) new window.ResizeObserver(sizeDesktopPreview).observe(stage)
   setMobile(smallScreen?.matches ?? false)
   document.querySelectorAll('[data-locale]').forEach((element) => {
-    element.addEventListener('click', () => applyLocale(element.dataset.locale))
+    element.addEventListener('click', () => {
+      const nextLocale = element.dataset.locale
+      try {
+        window.localStorage?.setItem('gitfolio:locale', nextLocale)
+      } catch {
+        // 隐私模式或禁用存储时忽略
+      }
+      applyLocale(nextLocale)
+    })
   })
 
-  copyButton.addEventListener('click', async () => {
+  async function copyText(text, successKey) {
     const copyUrl = currentUrl
     if (!copyUrl) return
-    let feedback = 'copied'
+    let feedback = successKey
     try {
-      await navigator.clipboard.writeText(copyUrl)
+      await navigator.clipboard.writeText(text)
     } catch {
       if (copyUrl !== currentUrl) return
       link.focus()
@@ -363,6 +387,21 @@
       noticeKey = ''
       renderFeedback()
     }, 4000)
+  }
+
+  copyButton.addEventListener('click', () => copyText(currentUrl, 'copied'))
+  copyMarkdownButton?.addEventListener('click', () => {
+    if (!currentUrl) return
+    const badge = `[![Gitfolio](https://img.shields.io/badge/Gitfolio-Portfolio-276449?style=flat-square)](${currentUrl})`
+    copyText(badge, 'markdownCopied')
+  })
+
+  resetButton?.addEventListener('click', () => {
+    const savedUsername = fields.username.value
+    form.reset()
+    fields.username.value = savedUsername
+    query('.advanced').open = false
+    updatePreview(true)
   })
 
   const initial = new URLSearchParams(window.location.search)
@@ -373,10 +412,24 @@
   query('.advanced').open = advanced.some((name) => initial.get(name))
   const selectedTheme = Array.from(fields.theme).find((radio) => radio.value === initial.get('theme'))
   if (selectedTheme) selectedTheme.checked = true
-  for (const name of ['lang', 'sort']) {
+  for (const name of ['lang', 'layout', 'sort']) {
     const value = initial.get(name)
     if (Array.from(fields[name].options).some((option) => option.value === value)) fields[name].value = value
   }
   for (const name of toggles) fields[name].checked = initial.get(name) === 'true'
+  let storedLocale
+  try {
+    storedLocale = window.localStorage?.getItem('gitfolio:locale')
+  } catch {
+    storedLocale = null
+  }
+  const paramLang = initial.get('lang')
+  const initialLocale =
+    paramLang === 'en' || paramLang === 'zh'
+      ? paramLang
+      : storedLocale === 'en' || storedLocale === 'zh'
+        ? storedLocale
+        : 'zh'
+  if (initialLocale !== locale) applyLocale(initialLocale)
   updatePreview(true)
 })()

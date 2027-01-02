@@ -2,6 +2,7 @@ const { request } = require('./utils')
 const retryer = require('./retryer')
 
 const MAX_REPOSITORIES_PER_PAGE = 100
+const MAX_PAGINATION_PAGES = 5
 const pendingRequests = new Map()
 
 const repoFragment = `
@@ -9,6 +10,7 @@ fragment RepoInfo on Repository {
   name
   description
   url
+  homepageUrl
   isFork
   updatedAt
   primaryLanguage {
@@ -80,6 +82,13 @@ query userInfo(${variables}) {
     company
     location
     url
+    socialAccounts(first: 5) {
+      nodes {
+        provider
+        displayName
+        url
+      }
+    }
     followers {
       totalCount
     }
@@ -183,9 +192,11 @@ const fetchProfile = async (username, repoNum, { includeFork, include, exclude, 
     repositories.nodes.forEach(addRepository)
 
     let pageInfo = repositories.pageInfo
-    while (selected.size < repoNum && pageInfo?.hasNextPage) {
+    let fetchedPages = 0
+    while (selected.size < repoNum && pageInfo?.hasNextPage && fetchedPages < MAX_PAGINATION_PAGES) {
       const after = pageInfo.endCursor
       if (!after) throw new Error('Could not paginate repositories')
+      fetchedPages++
       const page = await requestUser(repositoryPageQuery, {
         ...repositoryArgs,
         repoNum: Math.min(MAX_REPOSITORIES_PER_PAGE, repoNum - selected.size + exclusions.size),

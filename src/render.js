@@ -2,15 +2,9 @@ const fs = require('node:fs')
 const path = require('node:path')
 const hbs = require('handlebars').create()
 const { kFormatter, sanitizeUrl } = require('./utils')
+const { themes } = require('./themes')
 
 const templates = path.join(__dirname, 'templates')
-const themeDir = path.join(__dirname, '../assets/themes')
-const themes = new Map(
-  fs
-    .readdirSync(themeDir)
-    .filter((name) => name.endsWith('.css'))
-    .map((name) => [path.basename(name, '.css'), fs.readFileSync(path.join(themeDir, name), 'utf8')]),
-)
 const compile = (name) => hbs.compile(fs.readFileSync(path.join(templates, name + '.hbs'), 'utf8'))
 for (const name of ['repository', 'profile', 'activity']) hbs.registerPartial(name, compile(name))
 const layout = compile('layout')
@@ -37,6 +31,8 @@ const labels = {
     layout: 'Project layout',
     list: 'List',
     grid: 'Grid',
+    demo: 'Demo',
+    updated: 'Updated',
     top: 'Back to top',
     profile: 'Profile',
   },
@@ -62,17 +58,29 @@ const labels = {
     layout: '项目布局',
     list: '列表',
     grid: '网格',
+    demo: '演示',
+    updated: '更新于',
     top: '回到顶部',
     profile: '个人资料',
   },
 }
 
-function project(repo) {
+function formatDate(iso) {
+  if (typeof iso !== 'string') return ''
+  const match = iso.match(/^(\d{4}-\d{2}-\d{2})/)
+  return match ? match[1] : ''
+}
+
+function project(repo, sort) {
   const language = repo.primaryLanguage
+  const url = sanitizeUrl(repo.url)
+  const homepage = sanitizeUrl(repo.homepageUrl)
   return {
     name: repo.name,
     description: repo.description,
-    url: sanitizeUrl(repo.url),
+    url,
+    homepage: homepage && homepage !== url ? homepage : '',
+    updated: sort === 'updated' ? formatDate(repo.updatedAt) : '',
     isPinned: repo.isPinned,
     isFork: repo.isFork,
     language: language?.name,
@@ -80,6 +88,21 @@ function project(repo) {
     stars: kFormatter(repo.stargazers?.totalCount || 0),
     forks: kFormatter(repo.forkCount || 0),
   }
+}
+
+function socialLinks(accounts, website) {
+  const seen = new Set(website ? [website.replace(/\/$/, '').toLowerCase()] : [])
+  const result = []
+  for (const account of accounts || []) {
+    const url = sanitizeUrl(account?.url)
+    if (!url) continue
+    const normalized = url.replace(/\/$/, '').toLowerCase()
+    if (seen.has(normalized)) continue
+    seen.add(normalized)
+    const label = account.displayName?.trim() || account.provider?.toLowerCase() || ''
+    if (label) result.push({ label, url })
+  }
+  return result
 }
 
 function languageBreakdown(repos) {
@@ -108,7 +131,7 @@ function renderInfo(user, options = {}) {
   const nodes = (user.repositories?.nodes || []).filter(
     (repo) => repo && (!repo.isFork || options.includeFork === true),
   )
-  const repos = nodes.map(project)
+  const repos = nodes.map((repo) => project(repo, options.sort))
   const theme = themes.has(options.theme) ? options.theme : 'auto'
   const name = user.name || user.login
   const website = sanitizeUrl(user.websiteUrl)
@@ -117,6 +140,7 @@ function renderInfo(user, options = {}) {
     lang: options.lang === 'zh' ? 'zh-CN' : 'en',
     theme,
     themeCss: themes.get(theme),
+    isGrid: options.layout === 'grid',
     title: name + ' — ' + t.title,
     description: user.bio?.slice(0, 160) || name + ' · ' + t.title,
     user,
@@ -124,6 +148,7 @@ function renderInfo(user, options = {}) {
     avatar: sanitizeUrl(user.avatarUrl),
     website,
     websiteLabel: website.replace(/^https?:\/\//i, '').replace(/\/$/, ''),
+    socials: socialLinks(user.socialAccounts?.nodes, website),
     background: options.background,
     builderUrl: options.builderUrl || '/builder?username=' + encodeURIComponent(user.login),
     followers: kFormatter(user.followers?.totalCount || 0),

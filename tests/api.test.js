@@ -10,8 +10,8 @@ const renderInfo = require('../src/render')
 /**
  * 构造 mock Express-like req/res
  */
-const mockReqRes = (query = {}) => {
-  const req = { query }
+const mockReqRes = (query = {}, method = 'GET') => {
+  const req = { query, method }
   const res = {
     _status: 200,
     _body: '',
@@ -56,6 +56,24 @@ describe('api/index.js', () => {
     renderInfo.mockResolvedValue('<html>portfolio</html>')
   })
 
+  describe('HTTP 方法限制', () => {
+    it('非 GET/HEAD 请求返回 405 且不调用 GitHub', async () => {
+      const { req, res } = mockReqRes({ username: 'validuser' }, 'POST')
+      await handler(req, res)
+      expect(res._status).toBe(405)
+      expect(res._headers.Allow).toBe('GET, HEAD')
+      expect(res._headers['Cache-Control']).toBe('no-store')
+      expect(fetchInfo).not.toHaveBeenCalled()
+    })
+
+    it('HEAD 请求正常放行', async () => {
+      const { req, res } = mockReqRes({ username: 'validuser' }, 'HEAD')
+      await handler(req, res)
+      expect(res._status).toBe(200)
+      expect(fetchInfo).toHaveBeenCalledTimes(1)
+    })
+  })
+
   describe('用户名验证', () => {
     it('缺失 username 时返回 400', async () => {
       const { req, res } = mockReqRes({})
@@ -74,6 +92,26 @@ describe('api/index.js', () => {
       const { req, res } = mockReqRes({ username: 'validuser' })
       await handler(req, res)
       expect(fetchInfo).toHaveBeenCalledWith('validuser', 30, expect.objectContaining({ includeFork: false }))
+    })
+
+    it('首页 default=1 优先使用 DEFAULT_USERNAME 环境变量', async () => {
+      const prev = process.env.DEFAULT_USERNAME
+      process.env.DEFAULT_USERNAME = 'custom-home'
+      try {
+        const { req, res } = mockReqRes({ default: '1', layout: 'grid' })
+        await handler(req, res)
+        expect(fetchInfo).toHaveBeenCalledWith('custom-home', 30, expect.anything())
+        expect(renderInfo).toHaveBeenCalledWith(
+          mockUserInfo,
+          expect.objectContaining({
+            layout: 'grid',
+            builderUrl: '/builder?username=custom-home&layout=grid',
+          }),
+        )
+      } finally {
+        if (prev === undefined) delete process.env.DEFAULT_USERNAME
+        else process.env.DEFAULT_USERNAME = prev
+      }
     })
   })
 

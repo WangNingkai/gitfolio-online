@@ -51,11 +51,11 @@
           <fieldset class="view-picker">
             <legend class="sr-only">{{t.layout}}</legend>
             <label title="{{t.list}}">
-              <input class="sr-only" type="radio" name="view" value="list" aria-label="{{t.list}}" checked>
+              <input class="sr-only" type="radio" name="view" value="list" aria-label="{{t.list}}"{{#unless isGrid}} checked{{/unless}}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>
             </label>
             <label title="{{t.grid}}">
-              <input class="sr-only" type="radio" name="view" value="grid" aria-label="{{t.grid}}">
+              <input class="sr-only" type="radio" name="view" value="grid" aria-label="{{t.grid}}"{{#if isGrid}} checked{{/if}}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
             </label>
           </fieldset>

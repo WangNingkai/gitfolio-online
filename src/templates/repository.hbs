@@ -1,7 +1,11 @@
-<a class="project" href="{{url}}" target="_blank" rel="noopener noreferrer">
+<article class="project">
   <svg class="folder" aria-hidden="true" viewBox="0 0 26 22" style="color:{{color}}"><use href="#folder-icon"/></svg>
   <div class="summary">
-    <h3>{{name}}{{#if isPinned}}{{#if isFork}} <span class="pin">{{@root.t.fork}}</span>{{/if}}{{/if}}</h3>
+    <h3>
+      <a class="project-link" href="{{url}}" target="_blank" rel="noopener noreferrer">{{name}}</a>
+      {{#if isPinned}}{{#if isFork}} <span class="pin">{{@root.t.fork}}</span>{{/if}}{{/if}}
+      {{#if homepage}} <a class="demo" href="{{homepage}}" target="_blank" rel="noopener noreferrer">{{@root.t.demo}} ↗</a>{{/if}}
+    </h3>
     {{#if description}}<p dir="auto">{{description}}</p>{{/if}}
   </div>
   <div class="meta">
@@ -12,5 +16,6 @@
     <span class="fork-count" title="{{@root.t.forkCount}}">
       <svg viewBox="0 0 24 24" aria-label="{{@root.t.forkCount}}" role="img"><use href="#fork-icon"/></svg>{{forks}}
     </span>
+    {{#if updated}}<span class="updated" title="{{@root.t.updated}}">{{updated}}</span>{{/if}}
   </div>
-</a>
+</article>

@@ -30,7 +30,7 @@ function createServer() {
       const match = pathname.match(/^\/(?:u|user)\/([^/]+)\/?$/)
       req.query = Object.fromEntries(searchParams)
       if (match) req.query.username = match[1]
-      else if (pathname === '/') req.query.username = 'wangningkai'
+      else if (pathname === '/') req.query.default = '1'
       else if (!['/api', '/api/index', '/api/index.js'].includes(pathname)) {
         res.writeHead(404).end('Not Found')
         return

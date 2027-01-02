@@ -181,9 +181,16 @@ h1 {
 }
 .handle:hover,
 .website:hover,
+.social-link:hover,
 footer a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.social-link {
+  color: var(--muted);
+}
+.social-link:hover {
+  color: var(--accent);
 }
 .desk,
 .backdrop {
@@ -262,12 +269,18 @@ h2 small {
   border-top: 1px solid var(--line);
 }
 .project {
+  position: relative;
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px;
   padding: 22px 5px;
   border-bottom: 1px solid var(--line);
+}
+.project-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 .folder {
   --edge: color-mix(in srgb, currentColor 45%, #272634);
@@ -283,12 +296,32 @@ h3 {
   font-size: 19px;
   letter-spacing: -0.02em;
 }
-.project:hover h3,
-.project:focus-visible h3 {
+.project:hover .project-link,
+.project-link:focus-visible {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
+}
+.demo {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  vertical-align: 2px;
+}
+.demo:hover {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+.updated {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
 }
 .summary p {
   font-size: 15px;
